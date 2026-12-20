@@ -1,157 +1,302 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-  <title>Color Block 3D</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Color Block 3D - Rad</title>
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #38bdf8; font-family: system-ui, sans-serif; color: #fff; }
-    #hud { position: fixed; top: 12px; left: 12px; right: 12px; z-index: 10; display: flex; gap: 8px; justify-content: space-between; pointer-events: none; }
-    .box { background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(255,255,255,0.22); border-radius: 12px; padding: 8px 12px; font-size: 13px; font-weight: 700; }
-    #targetBox { display: flex; align-items: center; gap: 8px; font-size: 15px; }
-    #swatch { width: 20px; height: 20px; border-radius: 6px; border: 2px solid #fff; }
-    #overlay { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; background: rgba(2, 6, 23, 0.68); }
-    #card { background: #0f172a; border: 1px solid rgba(255,255,255,0.2); border-radius: 18px; padding: 22px; text-align: center; width: min(90vw, 340px); }
-    button { margin-top: 12px; width: 100%; padding: 12px; border: 0; border-radius: 12px; background: #0284c7; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #4ea8de; font-family: system-ui, -apple-system, sans-serif; }
+    #hud {
+      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20;
+      display: flex; justify-content: space-between; align-items: center; pointer-events: none; gap: 8px;
+    }
+    .pill {
+      background: rgba(15, 23, 42, 0.72); color: #fff; padding: 8px 14px; border-radius: 999px;
+      font-weight: 700; font-size: 14px; backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.18);
+    }
+    #target-color { display: inline-flex; align-items: center; gap: 8px; }
+    #target-swatch { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; display: inline-block; }
+
+    #joy-zone {
+      position: fixed; left: 24px; bottom: 24px; width: 136px; height: 136px; z-index: 25;
+      border-radius: 50%; background: rgba(15, 23, 42, 0.35); border: 2px solid rgba(255,255,255,0.35);
+    }
+    #joy-knob {
+      position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px;
+      border-radius: 50%; background: rgba(255,255,255,0.85); box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+
+    #actions {
+      position: fixed; right: 22px; bottom: 28px; z-index: 25;
+      display: flex; flex-direction: column; gap: 14px; align-items: flex-end;
+    }
+    .btn {
+      border: none; border-radius: 999px; color: #fff; font-weight: 800; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.35); border: 2px solid rgba(255,255,255,0.35);
+    }
+    #btn-push { width: 92px; height: 54px; background: #dc2626; font-size: 16px; }
+    #btn-push.cooldown { opacity: 0.5; }
+    #btn-jump { width: 96px; height: 96px; background: #16a34a; font-size: 19px; }
+
+    #overlay {
+      position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center;
+      background: rgba(15, 23, 42, 0.78); color: #fff; flex-direction: column; gap: 14px;
+    }
+    #overlay.show { display: flex; }
+    #restart { padding: 12px 26px; border-radius: 14px; border: none; background: #ef4444; color: #fff; font-size: 17px; font-weight: 800; }
   </style>
-  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 </head>
 <body>
   <div id="hud">
-    <div class="box" id="roundBox">جولة: 1 | طابق 1</div>
-    <div class="box" id="targetBox"><span id="swatch"></span><span id="colorName">استعد</span></div>
-    <div class="box" id="timerBox">4.0s</div>
+    <div class="pill">النقاط: <span id="score">0</span></div>
+    <div class="pill" id="target-color">اللون: <span id="target-swatch"></span><span id="target-name">-</span></div>
+    <div class="pill">الوقت: <span id="timer">4.0</span>s</div>
   </div>
+
+  <div id="joy-zone"><div id="joy-knob"></div></div>
+  <div id="actions">
+    <button id="btn-push" class="btn">دف</button>
+    <button id="btn-jump" class="btn">نط</button>
+  </div>
+
   <div id="overlay">
-    <div id="card">
-      <h2 id="endTitle">انتهت اللعبة</h2>
-      <p id="endDesc"></p>
-      <button id="restartBtn">إعادة اللعب</button>
-    </div>
+    <h2 id="over-title">انتهت الجولة!</h2>
+    <div id="final-score" style="font-size:20px;">النقاط: 0</div>
+    <button id="restart">إعادة اللعب</button>
   </div>
-  <script>
-    const COLORS = [
-      { key: 'red', name: 'أحمر', hex: 0xef4444, css: '#ef4444' },
-      { key: 'blue', name: 'أزرق', hex: 0x2563eb, css: '#2563eb' },
-      { key: 'green', name: 'أخضر', hex: 0x22c55e, css: '#22c55e' },
-      { key: 'yellow', name: 'أصفر', hex: 0xeab308, css: '#eab308' },
-      { key: 'purple', name: 'بنفسجي', hex: 0xa855f7, css: '#a855f7' },
-    ];
-    const FLOORS = [
-      { size: 6, y: 0, cell: 1.45 },
-      { size: 5, y: -5.5, cell: 1.45 },
-      { size: 4, y: -11, cell: 1.45 },
-    ];
+
+  <script type="module">
+    import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
+
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x60a5fa);
-    scene.fog = new THREE.Fog(0x93c5fd, 18, 48);
-    const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 120);
+    scene.background = new THREE.Color(0x56b4e9);
+    scene.fog = new THREE.FogExp2(0x7cc6fe, 0.012);
+
+    const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 220);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(innerWidth, innerHeight);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
     document.body.appendChild(renderer.domElement);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x1e3a8a, 1.15));
-    const dir = new THREE.DirectionalLight(0xffffff, 1.1);
-    dir.position.set(8, 16, 10);
-    scene.add(dir);
 
-    const floorMeshes = FLOORS.map(() => []);
-    function buildFloors() {
-      floorMeshes.flat().forEach(m => scene.remove(m));
-      FLOORS.forEach((f, idx) => {
-        floorMeshes[idx] = [];
-        const offset = ((f.size - 1) * f.cell) / 2;
-        for (let r = 0; r < f.size; r++) {
-          for (let c = 0; c < f.size; c++) {
-            const col = COLORS[Math.floor(Math.random() * COLORS.length)];
-            const mesh = new THREE.Mesh(
-              new THREE.BoxGeometry(f.cell * 0.9, 0.45, f.cell * 0.9),
-              new THREE.MeshStandardMaterial({ color: col.hex, roughness: 0.45 })
-            );
-            mesh.position.set(c * f.cell - offset, f.y, r * f.cell - offset);
-            mesh.userData = { colorKey: col.key };
-            scene.add(mesh);
-            floorMeshes[idx].push(mesh);
-          }
+    scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+    const dirLight = new THREE.DirectionalLight(0xfff5d6, 1.15);
+    dirLight.position.set(16, 28, 14);
+    dirLight.castShadow = true;
+    scene.add(dirLight);
+
+    const starGeo = new THREE.BufferGeometry();
+    const starVerts = [];
+    for (let i = 0; i < 260; i++) {
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.random() * Math.PI * 0.45;
+      const r = 65 + Math.random() * 25;
+      starVerts.push(r * Math.sin(phi) * Math.cos(theta), 14 + r * Math.cos(phi), r * Math.sin(phi) * Math.sin(theta));
+    }
+    starGeo.setAttribute("position", new THREE.Float32BufferAttribute(starVerts, 3));
+    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.75, transparent: true, opacity: 0.85 })));
+
+    function makeRadFlagTexture(bg = "#dc2626", fg = "#ffffff") {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 6; ctx.strokeRect(4, 4, c.width - 8, c.height - 8);
+      ctx.fillStyle = fg; ctx.font = "900 58px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("Rad", c.width / 2, c.height / 2 + 2);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const moonGroup = new THREE.Group();
+    moonGroup.position.set(-14, 18, -18);
+    const crescent = new THREE.Mesh(
+      new THREE.TorusGeometry(3.2, 1.05, 16, 36, Math.PI * 1.35),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.35 })
+    );
+    crescent.rotation.z = 0.4;
+    moonGroup.add(crescent);
+    const stringMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 7.5, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+    stringMesh.position.set(0.4, -4.6, 0);
+    moonGroup.add(stringMesh);
+    const skyFlag = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.4, 2.2),
+      new THREE.MeshBasicMaterial({ map: makeRadFlagTexture("#dc2626", "#fff"), side: THREE.DoubleSide })
+    );
+    skyFlag.position.set(2.5, -8.1, 0);
+    moonGroup.add(skyFlag);
+    scene.add(moonGroup);
+
+    const GRID = 14, TILE = 1.65, GAP = 0.14;
+    const COLORS = [
+      { name: "أحمر", hex: 0xef4444, css: "#ef4444" },
+      { name: "أزرق", hex: 0x3b82f6, css: "#3b82f6" },
+      { name: "أصفر", hex: 0xeab308, css: "#eab308" },
+      { name: "أخضر", hex: 0x22c55e, css: "#22c55e" },
+      { name: "بنفسجي", hex: 0xa855f7, css: "#a855f7" },
+      { name: "برتقالي", hex: 0xf97316, css: "#f97316" },
+    ];
+
+    const arenaGroup = new THREE.Group();
+    scene.add(arenaGroup);
+    const tiles = [];
+    const halfSpan = (GRID * (TILE + GAP)) / 2;
+
+    function buildTiles() {
+      tiles.forEach(t => arenaGroup.remove(t.mesh));
+      tiles.length = 0;
+      for (let r = 0; r < GRID; r++) {
+        for (let c = 0; c < GRID; c++) {
+          const color = COLORS[(r * 3 + c + Math.floor(Math.random() * COLORS.length)) % COLORS.length];
+          const mesh = new THREE.Mesh(new THREE.BoxGeometry(TILE, 0.55, TILE), new THREE.MeshStandardMaterial({ color: color.hex, roughness: 0.45 }));
+          mesh.position.set(c * (TILE + GAP) - halfSpan + TILE / 2, 0, r * (TILE + GAP) - halfSpan + TILE / 2);
+          mesh.receiveShadow = true;
+          arenaGroup.add(mesh);
+          tiles.push({ mesh, color, falling: false, vy: 0 });
         }
+      }
+    }
+
+    function buildCastleWall() {
+      const wallMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 });
+      const radius = halfSpan + 1.4, wallLen = radius * 2 + 2.2;
+      [[0,1.3,-radius,wallLen,2.6,1.1],[0,1.3,radius,wallLen,2.6,1.1],[-radius,1.3,0,1.1,2.6,wallLen],[radius,1.3,0,1.1,2.6,wallLen]].forEach(([x,y,z,w,h,d]) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), wallMat); m.position.set(x,y,z); scene.add(m);
+      });
+      const flagMat = new THREE.MeshBasicMaterial({ map: makeRadFlagTexture("#dc2626", "#ffffff"), side: THREE.DoubleSide });
+      const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155 });
+      [[-radius,-radius],[radius,-radius],[-radius,radius],[radius,radius]].forEach(([cx,cz]) => {
+        const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.5,4.4,10), wallMat); tower.position.set(cx,2.2,cz); scene.add(tower);
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,4.5,8), poleMat); pole.position.set(cx,6.5,cz); scene.add(pole);
+        const flag = new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.3), flagMat); flag.position.set(cx+1.35,8.0,cz); scene.add(flag);
       });
     }
 
-    const player = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.36, 0.55, 6, 12),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x0f172a })
-    );
-    scene.add(player);
-
-    let floorIdx = 0, round = 1, timer = 4.0, target = COLORS[0], phase = 'play', dead = false;
-    let dragStart = null, moveVec = { x: 0, z: 0 }, roundTimer = null;
-
-    function setRound() {
-      target = COLORS[Math.floor(Math.random() * COLORS.length)];
-      timer = Math.max(1.4, 4.2 - round * 0.22);
-      phase = 'play';
-      document.getElementById('roundBox').textContent = `جولة: ${round} | طابق ${floorIdx + 1}`;
-      document.getElementById('swatch').style.background = target.css;
-      document.getElementById('colorName').textContent = target.name;
+    function createRobloxRig(shirtHex = 0x2563eb, pantsHex = 0x1e293b) {
+      const root = new THREE.Group();
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xfcd34d });
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.68,0.72,0.36), new THREE.MeshStandardMaterial({ color: shirtHex })); torso.position.y = 0.86; torso.castShadow = true; root.add(torso);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.54,0.54,0.54), skinMat); head.position.y = 1.52; head.castShadow = true; root.add(head);
+      const pantsMat = new THREE.MeshStandardMaterial({ color: pantsHex });
+      const armL = new THREE.Mesh(new THREE.BoxGeometry(0.24,0.68,0.28), skinMat); armL.position.set(-0.48,0.86,0); root.add(armL);
+      const armR = new THREE.Mesh(new THREE.BoxGeometry(0.24,0.68,0.28), skinMat); armR.position.set(0.48,0.86,0); root.add(armR);
+      const legL = new THREE.Mesh(new THREE.BoxGeometry(0.3,0.52,0.32), pantsMat); legL.position.set(-0.18,0.26,0); root.add(legL);
+      const legR = new THREE.Mesh(new THREE.BoxGeometry(0.3,0.52,0.32), pantsMat); legR.position.set(0.18,0.26,0); root.add(legR);
+      return { root, armL, armR, legL, legR, vx: 0, vy: 0, vz: 0, grounded: false };
     }
 
-    function resetGame() {
-      clearTimeout(roundTimer);
-      floorIdx = 0; round = 1; dead = false;
-      buildFloors();
-      player.position.set(0, FLOORS[0].y + 1.0, 0);
-      document.getElementById('overlay').style.display = 'none';
-      setRound();
-    }
+    const player = createRobloxRig(0x0ea5e9, 0x0f172a); scene.add(player.root);
+    const bots = [createRobloxRig(0xf43f5e, 0x334155), createRobloxRig(0x10b981, 0x1e293b), createRobloxRig(0xf59e0b, 0x27272a)];
+    bots.forEach((b, i) => { b.root.position.set((i - 1) * 2.2, 2.2, 0); scene.add(b.root); });
+    buildCastleWall();
 
-    addEventListener('pointerdown', e => { dragStart = { x: e.clientX, y: e.clientY }; });
-    addEventListener('pointermove', e => {
-      if (!dragStart) return;
-      moveVec.x = Math.max(-1, Math.min(1, (e.clientX - dragStart.x) / 45));
-      moveVec.z = Math.max(-1, Math.min(1, (e.clientY - dragStart.y) / 45));
+    let joyX = 0, joyZ = 0, joyActive = false, joyId = null;
+    const joyZone = document.getElementById("joy-zone"), joyKnob = document.getElementById("joy-knob"), maxR = 42;
+    joyZone.addEventListener("pointerdown", e => { joyActive = true; joyId = e.pointerId; joyZone.setPointerCapture(joyId); updateJoy(e); });
+    joyZone.addEventListener("pointermove", e => { if (joyActive && e.pointerId === joyId) updateJoy(e); });
+    joyZone.addEventListener("pointerup", e => { if (e.pointerId === joyId) resetJoy(); });
+    joyZone.addEventListener("pointercancel", resetJoy);
+
+    function updateJoy(e) {
+      const r = joyZone.getBoundingClientRect();
+      let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const len = Math.hypot(dx, dy) || 1;
+      if (len > maxR) { dx = (dx / len) * maxR; dy = (dy / len) * maxR; }
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      joyX = dx / maxR; joyZ = dy / maxR;
+    }
+    function resetJoy() { joyActive = false; joyId = null; joyX = 0; joyZ = 0; joyKnob.style.transform = "translate(0px, 0px)"; }
+
+    document.getElementById("btn-jump").addEventListener("pointerdown", () => { if (player.grounded) { player.vy = 9.2; player.grounded = false; } });
+
+    let pushCd = 0;
+    const btnPush = document.getElementById("btn-push");
+    btnPush.addEventListener("pointerdown", () => {
+      if (pushCd > 0) return;
+      pushCd = 1.6; btnPush.classList.add("cooldown"); player.armR.rotation.x = -1.4;
+      const forward = new THREE.Vector3(Math.sin(player.root.rotation.y), 0, Math.cos(player.root.rotation.y));
+      bots.forEach(b => {
+        const diff = new THREE.Vector3().subVectors(b.root.position, player.root.position); diff.y = 0;
+        const dist = diff.length();
+        if (dist < 2.8) { const dir = dist > 0.01 ? diff.normalize() : forward; b.vx += dir.x * 13.5; b.vz += dir.z * 13.5; b.vy = 4.2; }
+      });
     });
-    addEventListener('pointerup', () => { dragStart = null; moveVec = { x: 0, z: 0 }; });
-    addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
-    document.getElementById('restartBtn').onclick = resetGame;
+
+    let score = 0, roundTime = 4.0, phase = "wait", targetColor = COLORS[0], gameOver = false;
+    const scoreEl = document.getElementById("score"), timerEl = document.getElementById("timer"), targetNameEl = document.getElementById("target-name"), targetSwatchEl = document.getElementById("target-swatch"), overlay = document.getElementById("overlay");
+
+    function startRound() { targetColor = COLORS[Math.floor(Math.random() * COLORS.length)]; targetNameEl.textContent = targetColor.name; targetSwatchEl.style.background = targetColor.css; roundTime = Math.max(2.0, 4.2 - score * 0.12); phase = "wait"; }
+    function resetGame() {
+      score = 0; gameOver = false; scoreEl.textContent = "0"; overlay.classList.remove("show");
+      player.root.position.set(0, 2.2, 0); player.vx = player.vy = player.vz = 0;
+      bots.forEach((b, i) => { b.root.position.set((i - 1) * 2.2, 2.2, 0); b.vx = b.vy = b.vz = 0; });
+      buildTiles(); startRound();
+    }
+    document.getElementById("restart").addEventListener("click", resetGame);
+
+    function stepEntity(ent, dt, isPlayer) {
+      if (isPlayer) {
+        ent.vx = THREE.MathUtils.lerp(ent.vx, joyX * 7.2, 0.25);
+        ent.vz = THREE.MathUtils.lerp(ent.vz, joyZ * 7.2, 0.25);
+        if (Math.hypot(joyX, joyZ) > 0.12) ent.root.rotation.y = Math.atan2(joyX, joyZ);
+      } else {
+        let best = null, bestD = 999;
+        for (const t of tiles) {
+          if (t.falling || t.color.name !== targetColor.name) continue;
+          const d = t.mesh.position.distanceTo(ent.root.position);
+          if (d < bestD) { bestD = d; best = t.mesh.position; }
+        }
+        if (best && ent.root.position.y > -1) {
+          const dx = best.x - ent.root.position.x, dz = best.z - ent.root.position.z, len = Math.hypot(dx, dz) || 1;
+          ent.vx = THREE.MathUtils.lerp(ent.vx, (dx / len) * 3.8, 0.08);
+          ent.vz = THREE.MathUtils.lerp(ent.vz, (dz / len) * 3.8, 0.08);
+        }
+        ent.vx *= 0.94; ent.vz *= 0.94;
+      }
+      ent.vy -= 22 * dt;
+      ent.root.position.x += ent.vx * dt; ent.root.position.y += ent.vy * dt; ent.root.position.z += ent.vz * dt;
+      ent.grounded = false;
+      for (const t of tiles) {
+        if (t.falling) continue;
+        if (Math.abs(ent.root.position.x - t.mesh.position.x) < TILE * 0.56 && Math.abs(ent.root.position.z - t.mesh.position.z) < TILE * 0.56 && ent.root.position.y <= 0.28 && ent.root.position.y >= -0.9 && ent.vy <= 0) {
+          ent.root.position.y = 0.28; ent.vy = 0; ent.grounded = true; break;
+        }
+      }
+      const swing = Math.hypot(ent.vx, ent.vz) > 0.4 ? Math.sin(performance.now() * 0.015) * 0.65 : 0;
+      ent.legL.rotation.x = swing; ent.legR.rotation.x = -swing;
+      ent.armL.rotation.x = THREE.MathUtils.lerp(ent.armL.rotation.x, -swing * 0.8, 0.25);
+      ent.armR.rotation.x = THREE.MathUtils.lerp(ent.armR.rotation.x, swing * 0.8, 0.25);
+    }
 
     let last = performance.now();
     resetGame();
-    function loop(now) {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      if (!dead) {
-        const f = FLOORS[floorIdx];
-        const bound = (f.size * f.cell) / 2;
-        if (phase === 'play') {
-          player.position.x = Math.max(-bound, Math.min(bound, player.position.x + moveVec.x * 6.5 * dt));
-          player.position.z = Math.max(-bound, Math.min(bound, player.position.z + moveVec.z * 6.5 * dt));
-          player.position.y = f.y + 1.0;
-          timer -= dt;
-          document.getElementById('timerBox').textContent = `${Math.max(0, timer).toFixed(1)}s`;
-          if (timer <= 0) {
-            phase = 'drop';
-            floorMeshes[floorIdx].forEach(m => { m.visible = (m.userData.colorKey === target.key); });
-            const safe = floorMeshes[floorIdx].some(m => m.visible && Math.hypot(m.position.x - player.position.x, m.position.z - player.position.z) < f.cell * 0.72);
-            if (!safe) {
-              if (floorIdx < 2) { floorIdx++; player.position.set(0, FLOORS[floorIdx].y + 2.2, 0); }
-              else {
-                dead = true;
-                document.getElementById('endTitle').textContent = 'سقطت نهائياً!';
-                document.getElementById('endDesc').textContent = `صمدت حتى الجولة ${round} في الطابق ${floorIdx + 1}.`;
-                document.getElementById('overlay').style.display = 'flex';
-              }
-            }
-            roundTimer = setTimeout(() => { if (!dead) { buildFloors(); round++; setRound(); } }, 950);
-          }
-        }
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      moonGroup.rotation.z = Math.sin(now * 0.0012) * 0.06;
+      skyFlag.rotation.y = Math.sin(now * 0.005) * 0.22;
+      if (pushCd > 0) { pushCd = Math.max(0, pushCd - dt); if (pushCd === 0) btnPush.classList.remove("cooldown"); }
+      if (!gameOver) {
+        stepEntity(player, dt, true); bots.forEach(b => stepEntity(b, dt, false));
+        roundTime -= dt; timerEl.textContent = Math.max(0, roundTime).toFixed(1);
+        if (roundTime <= 0 && phase === "wait") { phase = "drop"; tiles.forEach(t => { if (t.color.name !== targetColor.name) t.falling = true; }); roundTime = 2.0; }
+        else if (roundTime <= 0 && phase === "drop") { score += 1; scoreEl.textContent = String(score); buildTiles(); startRound(); }
+        if (player.root.position.y < -8) { gameOver = true; document.getElementById("final-score").textContent = "النقاط: " + score; overlay.classList.add("show"); }
       }
-      camera.position.lerp(new THREE.Vector3(player.position.x * 0.5, player.position.y + 8.5, player.position.z + 10.5), 0.08);
-      camera.lookAt(player.position.x * 0.4, player.position.y - 1.5, player.position.z * 0.4);
+      for (const t of tiles) { if (t.falling) { t.vy -= 26 * dt; t.mesh.position.y += t.vy * dt; } }
+      camera.position.lerp(new THREE.Vector3(player.root.position.x * 0.65, 13.5, player.root.position.z * 0.65 + 16.5), 0.08);
+      camera.lookAt(player.root.position.x * 0.5, 0.5, player.root.position.z * 0.5);
       renderer.render(scene, camera);
-      requestAnimationFrame(loop);
     }
-    requestAnimationFrame(loop);
+    requestAnimationFrame(animate);
+
+    addEventListener("resize", () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
   </script>
 </body>
 </html>
