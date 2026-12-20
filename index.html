@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Color Block 3D</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #38bdf8; font-family: system-ui, sans-serif; color: #fff; }
+    #hud { position: fixed; top: 12px; left: 12px; right: 12px; z-index: 10; display: flex; gap: 8px; justify-content: space-between; pointer-events: none; }
+    .box { background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(255,255,255,0.22); border-radius: 12px; padding: 8px 12px; font-size: 13px; font-weight: 700; }
+    #targetBox { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+    #swatch { width: 20px; height: 20px; border-radius: 6px; border: 2px solid #fff; }
+    #overlay { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; background: rgba(2, 6, 23, 0.68); }
+    #card { background: #0f172a; border: 1px solid rgba(255,255,255,0.2); border-radius: 18px; padding: 22px; text-align: center; width: min(90vw, 340px); }
+    button { margin-top: 12px; width: 100%; padding: 12px; border: 0; border-radius: 12px; background: #0284c7; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+  </style>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+</head>
+<body>
+  <div id="hud">
+    <div class="box" id="roundBox">جولة: 1 | طابق 1</div>
+    <div class="box" id="targetBox"><span id="swatch"></span><span id="colorName">استعد</span></div>
+    <div class="box" id="timerBox">4.0s</div>
+  </div>
+  <div id="overlay">
+    <div id="card">
+      <h2 id="endTitle">انتهت اللعبة</h2>
+      <p id="endDesc"></p>
+      <button id="restartBtn">إعادة اللعب</button>
+    </div>
+  </div>
+  <script>
+    const COLORS = [
+      { key: 'red', name: 'أحمر', hex: 0xef4444, css: '#ef4444' },
+      { key: 'blue', name: 'أزرق', hex: 0x2563eb, css: '#2563eb' },
+      { key: 'green', name: 'أخضر', hex: 0x22c55e, css: '#22c55e' },
+      { key: 'yellow', name: 'أصفر', hex: 0xeab308, css: '#eab308' },
+      { key: 'purple', name: 'بنفسجي', hex: 0xa855f7, css: '#a855f7' },
+    ];
+    const FLOORS = [
+      { size: 6, y: 0, cell: 1.45 },
+      { size: 5, y: -5.5, cell: 1.45 },
+      { size: 4, y: -11, cell: 1.45 },
+    ];
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x60a5fa);
+    scene.fog = new THREE.Fog(0x93c5fd, 18, 48);
+    const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 120);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    document.body.appendChild(renderer.domElement);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x1e3a8a, 1.15));
+    const dir = new THREE.DirectionalLight(0xffffff, 1.1);
+    dir.position.set(8, 16, 10);
+    scene.add(dir);
+
+    const floorMeshes = FLOORS.map(() => []);
+    function buildFloors() {
+      floorMeshes.flat().forEach(m => scene.remove(m));
+      FLOORS.forEach((f, idx) => {
+        floorMeshes[idx] = [];
+        const offset = ((f.size - 1) * f.cell) / 2;
+        for (let r = 0; r < f.size; r++) {
+          for (let c = 0; c < f.size; c++) {
+            const col = COLORS[Math.floor(Math.random() * COLORS.length)];
+            const mesh = new THREE.Mesh(
+              new THREE.BoxGeometry(f.cell * 0.9, 0.45, f.cell * 0.9),
+              new THREE.MeshStandardMaterial({ color: col.hex, roughness: 0.45 })
+            );
+            mesh.position.set(c * f.cell - offset, f.y, r * f.cell - offset);
+            mesh.userData = { colorKey: col.key };
+            scene.add(mesh);
+            floorMeshes[idx].push(mesh);
+          }
+        }
+      });
+    }
+
+    const player = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.36, 0.55, 6, 12),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x0f172a })
+    );
+    scene.add(player);
+
+    let floorIdx = 0, round = 1, timer = 4.0, target = COLORS[0], phase = 'play', dead = false;
+    let dragStart = null, moveVec = { x: 0, z: 0 }, roundTimer = null;
+
+    function setRound() {
+      target = COLORS[Math.floor(Math.random() * COLORS.length)];
+      timer = Math.max(1.4, 4.2 - round * 0.22);
+      phase = 'play';
+      document.getElementById('roundBox').textContent = `جولة: ${round} | طابق ${floorIdx + 1}`;
+      document.getElementById('swatch').style.background = target.css;
+      document.getElementById('colorName').textContent = target.name;
+    }
+
+    function resetGame() {
+      clearTimeout(roundTimer);
+      floorIdx = 0; round = 1; dead = false;
+      buildFloors();
+      player.position.set(0, FLOORS[0].y + 1.0, 0);
+      document.getElementById('overlay').style.display = 'none';
+      setRound();
+    }
+
+    addEventListener('pointerdown', e => { dragStart = { x: e.clientX, y: e.clientY }; });
+    addEventListener('pointermove', e => {
+      if (!dragStart) return;
+      moveVec.x = Math.max(-1, Math.min(1, (e.clientX - dragStart.x) / 45));
+      moveVec.z = Math.max(-1, Math.min(1, (e.clientY - dragStart.y) / 45));
+    });
+    addEventListener('pointerup', () => { dragStart = null; moveVec = { x: 0, z: 0 }; });
+    addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+    document.getElementById('restartBtn').onclick = resetGame;
+
+    let last = performance.now();
+    resetGame();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (!dead) {
+        const f = FLOORS[floorIdx];
+        const bound = (f.size * f.cell) / 2;
+        if (phase === 'play') {
+          player.position.x = Math.max(-bound, Math.min(bound, player.position.x + moveVec.x * 6.5 * dt));
+          player.position.z = Math.max(-bound, Math.min(bound, player.position.z + moveVec.z * 6.5 * dt));
+          player.position.y = f.y + 1.0;
+          timer -= dt;
+          document.getElementById('timerBox').textContent = `${Math.max(0, timer).toFixed(1)}s`;
+          if (timer <= 0) {
+            phase = 'drop';
+            floorMeshes[floorIdx].forEach(m => { m.visible = (m.userData.colorKey === target.key); });
+            const safe = floorMeshes[floorIdx].some(m => m.visible && Math.hypot(m.position.x - player.position.x, m.position.z - player.position.z) < f.cell * 0.72);
+            if (!safe) {
+              if (floorIdx < 2) { floorIdx++; player.position.set(0, FLOORS[floorIdx].y + 2.2, 0); }
+              else {
+                dead = true;
+                document.getElementById('endTitle').textContent = 'سقطت نهائياً!';
+                document.getElementById('endDesc').textContent = `صمدت حتى الجولة ${round} في الطابق ${floorIdx + 1}.`;
+                document.getElementById('overlay').style.display = 'flex';
+              }
+            }
+            roundTimer = setTimeout(() => { if (!dead) { buildFloors(); round++; setRound(); } }, 950);
+          }
+        }
+      }
+      camera.position.lerp(new THREE.Vector3(player.position.x * 0.5, player.position.y + 8.5, player.position.z + 10.5), 0.08);
+      camera.lookAt(player.position.x * 0.4, player.position.y - 1.5, player.position.z * 0.4);
+      renderer.render(scene, camera);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
