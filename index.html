@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Color Block 3D - Rad Citadel</title>
+  <title>Color Block MC - Rad Citadel</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #2c3e50; font-family: system-ui, -apple-system, sans-serif; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #38bdf8; font-family: system-ui, -apple-system, sans-serif; }
     #hud {
       position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20;
       display: flex; justify-content: space-between; align-items: center; pointer-events: none; gap: 8px; flex-wrap: wrap;
     }
     .pill {
-      background: rgba(15, 23, 42, 0.78); color: #f8fafc; padding: 8px 14px; border-radius: 999px;
-      font-weight: 700; font-size: 13px; backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.2);
-      box-shadow: 0 4px 14px rgba(0,0,0,0.28);
+      background: rgba(15, 23, 42, 0.82); color: #f8fafc; padding: 8px 14px; border-radius: 10px;
+      font-weight: 800; font-size: 13px; border: 2px solid rgba(255,255,255,0.22);
+      box-shadow: 0 4px 0 rgba(0,0,0,0.35);
     }
     #target-color { display: inline-flex; align-items: center; gap: 8px; }
-    #target-swatch { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; display: inline-block; }
+    #target-swatch { width: 16px; height: 16px; border-radius: 3px; border: 2px solid #fff; display: inline-block; }
 
     #joy-zone {
       position: fixed; left: 24px; bottom: 24px; width: 136px; height: 136px; z-index: 25;
@@ -25,7 +25,7 @@
     }
     #joy-knob {
       position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px;
-      border-radius: 50%; background: rgba(255,255,255,0.92); box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+      border-radius: 50%; background: rgba(255,255,255,0.94); box-shadow: 0 6px 16px rgba(0,0,0,0.4);
     }
 
     #actions {
@@ -33,21 +33,20 @@
       display: flex; flex-direction: column; gap: 14px; align-items: flex-end;
     }
     .btn {
-      border: none; border-radius: 999px; color: #fff; font-weight: 800; cursor: pointer;
-      box-shadow: 0 8px 22px rgba(0,0,0,0.42); border: 2px solid rgba(255,255,255,0.35);
-      transition: transform 0.08s ease;
+      border: 2px solid rgba(255,255,255,0.35); border-radius: 12px; color: #fff; font-weight: 900; cursor: pointer;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.45); transition: transform 0.08s ease;
     }
-    .btn:active { transform: scale(0.93); }
-    #btn-push { width: 98px; height: 56px; background: linear-gradient(135deg, #dc2626, #991b1b); font-size: 16px; }
+    .btn:active { transform: translateY(3px); }
+    #btn-push { width: 98px; height: 56px; background: #dc2626; font-size: 16px; }
     #btn-push.cooldown { opacity: 0.5; }
-    #btn-jump { width: 98px; height: 98px; background: linear-gradient(135deg, #16a34a, #166534); font-size: 19px; }
+    #btn-jump { width: 98px; height: 98px; background: #16a34a; font-size: 19px; }
 
     #overlay {
       position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center;
-      background: rgba(15, 23, 42, 0.84); color: #fff; flex-direction: column; gap: 14px;
+      background: rgba(15, 23, 42, 0.85); color: #fff; flex-direction: column; gap: 14px;
     }
     #overlay.show { display: flex; }
-    #restart { padding: 12px 28px; border-radius: 14px; border: none; background: #ef4444; color: #fff; font-size: 17px; font-weight: 800; cursor: pointer; }
+    #restart { padding: 12px 28px; border-radius: 10px; border: 2px solid #fff; background: #ef4444; color: #fff; font-size: 17px; font-weight: 900; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -73,137 +72,149 @@
     import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x93c5fd, 0.0085);
+    scene.fog = new THREE.FogExp2(0x7dd3fc, 0.0075);
 
     const skyCanvas = document.createElement("canvas");
-    skyCanvas.width = 32; skyCanvas.height = 256;
+    skyCanvas.width = 16; skyCanvas.height = 128;
     const sctx = skyCanvas.getContext("2d");
-    const grad = sctx.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0, "#0f172a");
-    grad.addColorStop(0.35, "#1d4ed8");
-    grad.addColorStop(0.75, "#60a5fa");
-    grad.addColorStop(1, "#fde68a");
+    const grad = sctx.createLinearGradient(0, 0, 0, 128);
+    grad.addColorStop(0, "#0284c7");
+    grad.addColorStop(0.65, "#7dd3fc");
+    grad.addColorStop(1, "#fef08a");
     sctx.fillStyle = grad;
-    sctx.fillRect(0, 0, 32, 256);
+    sctx.fillRect(0, 0, 16, 128);
     scene.background = new THREE.CanvasTexture(skyCanvas);
 
-    const camera = new THREE.PerspectiveCamera(56, innerWidth / innerHeight, 0.1, 280);
+    const camera = new THREE.PerspectiveCamera(56, innerWidth / innerHeight, 0.1, 300);
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setSize(innerWidth, innerHeight);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.12;
     document.body.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xdbeafe, 0x475569, 0.85));
-    const sun = new THREE.DirectionalLight(0xfff1d0, 1.85);
-    sun.position.set(22, 36, 18);
+    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x3f3f46, 0.95));
+    const sun = new THREE.DirectionalLight(0xfffbeb, 1.9);
+    sun.position.set(24, 38, 18);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
-    sun.shadow.camera.near = 2;
-    sun.shadow.camera.far = 110;
-    const d = 32;
+    const d = 34;
     sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
     sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
-    sun.shadow.bias = -0.0005;
+    sun.shadow.bias = -0.0004;
     scene.add(sun);
 
-    function makeStoneTexture(seed = 1) {
+    function pixelTex(drawFn, size = 64, repX = 1, repY = 1) {
       const c = document.createElement("canvas");
-      c.width = 512; c.height = 512;
-      const ctx = c.getContext("2d");
-      ctx.fillStyle = "#57534e";
-      ctx.fillRect(0, 0, 512, 512);
-      let s = seed * 9973;
-      const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-
-      const rows = 8, cols = 4;
-      for (let r = 0; r < rows; r++) {
-        const y = r * (512 / rows);
-        const shift = (r % 2) * 64;
-        for (let col = -1; col <= cols; col++) {
-          const x = col * (512 / cols) + shift;
-          const v = Math.floor(72 + rnd() * 48);
-          ctx.fillStyle = `rgb(${v + 8}, ${v + 4}, ${v})`;
-          ctx.fillRect(x + 2, y + 2, 512 / cols - 4, 512 / rows - 4);
-        }
-      }
-      ctx.strokeStyle = "rgba(20, 18, 16, 0.72)";
-      for (let i = 0; i < 28; i++) {
-        let cx = rnd() * 512, cy = rnd() * 512;
-        ctx.lineWidth = 1.2 + rnd() * 2.5;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        for (let k = 0; k < 5; k++) {
-          cx += (rnd() - 0.5) * 44;
-          cy += (rnd() - 0.5) * 44;
-          ctx.lineTo(cx, cy);
-        }
-        ctx.stroke();
-      }
+      c.width = size; c.height = size;
+      drawFn(c.getContext("2d"), size);
       const tex = new THREE.CanvasTexture(c);
+      tex.magFilter = THREE.NearestFilter;
+      tex.minFilter = THREE.NearestMipmapLinearFilter;
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(3, 2);
+      tex.repeat.set(repX, repY);
       return tex;
     }
 
-    function makeRadFlagTexture() {
+    const blockTex = pixelTex((ctx, s) => {
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, s, s);
+      ctx.fillStyle = "rgba(255,255,255,0.22)"; ctx.fillRect(2, 2, s - 4, 8);
+      ctx.fillStyle = "rgba(0,0,0,0.18)"; ctx.fillRect(0, s - 8, s, 8);
+      ctx.strokeStyle = "rgba(0,0,0,0.22)"; ctx.lineWidth = 3; ctx.strokeRect(1.5, 1.5, s - 3, s - 3);
+    }, 32);
+
+    const stoneWallTex = pixelTex((ctx, s) => {
+      ctx.fillStyle = "#6b6661"; ctx.fillRect(0, 0, s, s);
+      const rows = 4, h = s / rows;
+      for (let r = 0; r < rows; r++) {
+        const y = r * h, off = (r % 2) * (s / 4);
+        for (let c = -1; c < 3; c++) {
+          const x = c * (s / 2) + off;
+          ctx.fillStyle = ((r + c) % 2 === 0) ? "#78716c" : "#57534e";
+          ctx.fillRect(x + 1, y + 1, s / 2 - 2, h - 2);
+        }
+      }
+      ctx.fillStyle = "#292524";
+      ctx.fillRect(s * 0.25, s * 0.35, 3, s * 0.35);
+      ctx.fillRect(s * 0.72, s * 0.15, 2, s * 0.28);
+    }, 64, 8, 4);
+
+    function makeMcBannerTex() {
       const c = document.createElement("canvas");
-      c.width = 256; c.height = 128;
+      c.width = 128; c.height = 256;
       const ctx = c.getContext("2d");
-      ctx.fillStyle = "#b91c1c"; ctx.fillRect(0, 0, 256, 128);
-      ctx.strokeStyle = "rgba(254, 240, 138, 0.7)"; ctx.lineWidth = 6;
-      ctx.strokeRect(5, 5, 246, 118);
-      ctx.fillStyle = "#fef9c3"; ctx.font = "900 62px sans-serif";
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText("Rad", 128, 66);
-      return new THREE.CanvasTexture(c);
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = "#991b1b"; ctx.fillRect(0, 0, 128, 256);
+      ctx.fillStyle = "#7f1d1d"; ctx.fillRect(0, 0, 16, 256); ctx.fillRect(112, 0, 16, 256);
+      ctx.fillStyle = "#facc15"; ctx.fillRect(0, 0, 128, 18);
+      ctx.fillStyle = "#fef9c3";
+      ctx.font = "900 44px monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("RAD", 64, 118);
+      // طرف بنر ماين كرافت المسنن
+      ctx.fillStyle = "#38bdf8";
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * 32, 256);
+        ctx.lineTo(i * 32 + 16, 224);
+        ctx.lineTo((i + 1) * 32, 256);
+        ctx.closePath();
+        ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.magFilter = THREE.NearestFilter;
+      return tex;
     }
 
+    // نجوم + هلال معلق بخيط
     const starPts = [];
-    for (let i = 0; i < 360; i++) {
-      const th = Math.random() * Math.PI * 2;
-      const ph = Math.random() * Math.PI * 0.44;
-      const rad = 75 + Math.random() * 25;
-      starPts.push(rad * Math.sin(ph) * Math.cos(th), 18 + rad * Math.cos(ph), rad * Math.sin(ph) * Math.sin(th));
+    for (let i = 0; i < 280; i++) {
+      const th = Math.random() * Math.PI * 2, ph = Math.random() * Math.PI * 0.42, r = 78 + Math.random() * 20;
+      starPts.push(r * Math.sin(ph) * Math.cos(th), 18 + r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th));
     }
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute("position", new THREE.Float32BufferAttribute(starPts, 3));
-    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.85, transparent: true, opacity: 0.82 })));
+    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.85, transparent: true, opacity: 0.8 })));
 
     const moonGroup = new THREE.Group();
-    moonGroup.position.set(-16, 22, -22);
+    moonGroup.position.set(-16, 22, -23);
     const crescent = new THREE.Mesh(
-      new THREE.TorusGeometry(3.5, 1.05, 16, 36, Math.PI * 1.35),
-      new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xd97706, emissiveIntensity: 0.45, roughness: 0.35 })
+      new THREE.TorusGeometry(3.4, 1.0, 12, 28, Math.PI * 1.35),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xd97706, emissiveIntensity: 0.4, roughness: 0.4 })
     );
     crescent.rotation.z = 0.4;
     moonGroup.add(crescent);
-    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 7.5, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-    cord.position.set(0.4, -4.6, 0);
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 7.2, 6), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+    cord.position.set(0.4, -4.4, 0);
     moonGroup.add(cord);
-    const moonFlag = new THREE.Mesh(
-      new THREE.PlaneGeometry(4.8, 2.4),
-      new THREE.MeshBasicMaterial({ map: makeRadFlagTexture(), side: THREE.DoubleSide })
+    const moonBanner = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.6, 5.2),
+      new THREE.MeshBasicMaterial({ map: makeMcBannerTex(), side: THREE.DoubleSide })
     );
-    moonFlag.position.set(2.7, -8.2, 0);
-    moonGroup.add(moonFlag);
+    moonBanner.position.set(1.6, -9.8, 0);
+    moonGroup.add(moonBanner);
     scene.add(moonGroup);
 
     const GRID = 14, TILE = 1.62, GAP = 0.16;
     const FLOOR_Y = [0, -7.5, -15];
     const COLORS = [
-      { name: "أحمر", hex: 0xdc2626, css: "#dc2626" },
-      { name: "أزرق", hex: 0x2563eb, css: "#2563eb" },
+      { name: "أحمر", hex: 0xef4444, css: "#ef4444" },
+      { name: "أزرق", hex: 0x3b82f6, css: "#3b82f6" },
       { name: "أصفر", hex: 0xeab308, css: "#eab308" },
-      { name: "أخضر", hex: 0x16a34a, css: "#16a34a" },
-      { name: "بنفسجي", hex: 0x9333ea, css: "#9333ea" },
-      { name: "برتقالي", hex: 0xea580c, css: "#ea580c" },
+      { name: "أخضر", hex: 0x22c55e, css: "#22c55e" },
+      { name: "بنفسجي", hex: 0xa855f7, css: "#a855f7" },
+      { name: "برتقالي", hex: 0xf97316, css: "#f97316" },
     ];
     const halfSpan = (GRID * (TILE + GAP)) / 2;
     const floors = [[], [], []];
+    const floorState = [
+      { phase: "wait", timer: 4.0, target: COLORS[0] },
+      { phase: "idle", timer: 4.0, target: COLORS[1] },
+      { phase: "idle", timer: 4.0, target: COLORS[2] },
+    ];
     const arenaGroup = new THREE.Group();
     scene.add(arenaGroup);
 
@@ -215,14 +226,13 @@
         for (let c = 0; c < GRID; c++) {
           const color = COLORS[(r * 5 + c * 2 + fIdx * 3 + Math.floor(Math.random() * COLORS.length)) % COLORS.length];
           const mesh = new THREE.Mesh(
-            new THREE.BoxGeometry(TILE, 0.56, TILE),
-            new THREE.MeshStandardMaterial({ color: color.hex, roughness: 0.52, metalness: 0.08 })
+            new THREE.BoxGeometry(TILE, 0.58, TILE),
+            new THREE.MeshStandardMaterial({ color: color.hex, map: blockTex, roughness: 0.65, metalness: 0.04 })
           );
           mesh.position.set(c * (TILE + GAP) - halfSpan + TILE / 2, yBase, r * (TILE + GAP) - halfSpan + TILE / 2);
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
+          mesh.castShadow = true; mesh.receiveShadow = true;
           arenaGroup.add(mesh);
-          floors[fIdx].push({ mesh, color, falling: false, vy: 0, baseY: yBase });
+          floors[fIdx].push({ mesh, color, falling: false, vy: 0 });
         }
       }
     }
@@ -231,99 +241,83 @@
       for (let i = 0; i < 3; i++) buildFloor(i);
     }
 
-    const flags = [];
+    // جدار قلعة واحد بآثار دمار + بنرات ماين كرافت RAD
+    const banners = [];
     function buildCitadel() {
-      const stoneTex = makeStoneTexture(3);
-      const wallMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.9, metalness: 0.05 });
-      const darkStone = new THREE.MeshStandardMaterial({ color: 0x3f3a36, roughness: 0.95 });
+      const wallMat = new THREE.MeshStandardMaterial({ map: stoneWallTex, roughness: 0.92 });
       const radius = halfSpan + 1.5;
-      const wallH = 22.5;
-      const wallCenterY = -6.2;
-      const span = radius * 2 + 2.4;
+      const wallH = 22.5, wallCenterY = -6.2, span = radius * 2 + 2.4;
 
       const walls = [
-        [0, wallCenterY, -radius, span, wallH, 1.8, "x"],
-        [0, wallCenterY, radius, span, wallH, 1.8, "x"],
-        [-radius, wallCenterY, 0, 1.8, wallH, span, "z"],
-        [radius, wallCenterY, 0, 1.8, wallH, span, "z"],
+        [0, wallCenterY, -radius, span, wallH, 1.8, "x", 1],
+        [0, wallCenterY, radius, span, wallH, 1.8, "x", -1],
+        [-radius, wallCenterY, 0, 1.8, wallH, span, "z", 1],
+        [radius, wallCenterY, 0, 1.8, wallH, span, "z", -1],
       ];
-      walls.forEach(([x, y, z, w, h, d, axis]) => {
+      walls.forEach(([x, y, z, w, h, d, axis, dir]) => {
         const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
-        m.position.set(x, y, z);
-        m.castShadow = true; m.receiveShadow = true;
+        m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
         scene.add(m);
 
         for (let off = -span / 2 + 2.2; off <= span / 2 - 2.2; off += 3.3) {
-          if (Math.random() < 0.28) continue;
-          const mh = 0.7 + Math.random() * 1.1;
+          if (Math.random() < 0.25) continue;
+          const mh = 0.75 + Math.random() * 1.05;
           const merlon = new THREE.Mesh(new THREE.BoxGeometry(1.2, mh, 2.0), wallMat);
           merlon.position.set(axis === "x" ? x + off : x, 5.2 + mh * 0.5, axis === "z" ? z + off : z);
           scene.add(merlon);
         }
-        for (let k = 0; k < 5; k++) {
-          const rubble = new THREE.Mesh(new THREE.DodecahedronGeometry(0.85 + Math.random() * 0.7, 0), darkStone);
-          const off = (Math.random() - 0.5) * span * 0.85;
-          const fy = FLOOR_Y[Math.floor(Math.random() * 3)] + 0.4;
-          rubble.position.set(axis === "x" ? off : x + (x > 0 ? -1.1 : 1.1), fy, axis === "z" ? off : z + (z > 0 ? -1.1 : 1.1));
-          scene.add(rubble);
-        }
       });
 
-      const flagTex = makeRadFlagTexture();
-      const flagMat = new THREE.MeshBasicMaterial({ map: flagTex, side: THREE.DoubleSide });
-      const poleMat = new THREE.MeshStandardMaterial({ color: 0x292524, metalness: 0.5, roughness: 0.4 });
-      [[-radius, -radius], [radius, -radius], [-radius, radius], [radius, radius]].forEach(([cx, cz], idx) => {
-        const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 2.25, wallH + 3, 12), wallMat);
-        tower.position.set(cx, wallCenterY + 1.2, cz);
-        tower.castShadow = true;
-        scene.add(tower);
-
-        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 5.2, 8), poleMat);
-        pole.position.set(cx, 9.2, cz);
-        scene.add(pole);
-
-        const flag = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.55), flagMat);
-        flag.position.set(cx + 1.65, 10.9, cz);
-        flag.userData.phase = idx * 1.4;
-        scene.add(flag);
-        flags.push(flag);
+      const bannerTex = makeMcBannerTex();
+      const bannerMat = new THREE.MeshBasicMaterial({ map: bannerTex, side: THREE.DoubleSide });
+      const spots = [
+        [-7, 1.2, -radius + 1.05, 0], [0, 1.2, -radius + 1.05, 0], [7, 1.2, -radius + 1.05, 0],
+        [-7, 1.2, radius - 1.05, Math.PI], [0, 1.2, radius - 1.05, Math.PI], [7, 1.2, radius - 1.05, Math.PI],
+        [-radius + 1.05, 1.2, -5, Math.PI / 2], [-radius + 1.05, 1.2, 5, Math.PI / 2],
+        [radius - 1.05, 1.2, -5, -Math.PI / 2], [radius - 1.05, 1.2, 5, -Math.PI / 2],
+      ];
+      spots.forEach(([bx, by, bz, ry], idx) => {
+        const b = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 4.6), bannerMat);
+        b.position.set(bx, by, bz);
+        b.rotation.y = ry;
+        b.userData.phase = idx * 0.9;
+        scene.add(b);
+        banners.push(b);
       });
     }
 
-    const PART_COUNT = 260;
+    // جزيئات تطاير
+    const PART_COUNT = 220;
     const partPos = new Float32Array(PART_COUNT * 3);
     const partVel = new Float32Array(PART_COUNT * 3);
     for (let i = 0; i < PART_COUNT; i++) {
       partPos[i * 3] = (Math.random() - 0.5) * 44;
       partPos[i * 3 + 1] = -20 + Math.random() * 34;
       partPos[i * 3 + 2] = (Math.random() - 0.5) * 44;
-      partVel[i * 3] = 0.4 + Math.random() * 1.3;
-      partVel[i * 3 + 1] = 0.6 + Math.random() * 1.8;
-      partVel[i * 3 + 2] = (Math.random() - 0.5) * 1.1;
+      partVel[i * 3] = 0.35 + Math.random() * 1.1;
+      partVel[i * 3 + 1] = 0.5 + Math.random() * 1.5;
+      partVel[i * 3 + 2] = (Math.random() - 0.5) * 1.0;
     }
     const partGeo = new THREE.BufferGeometry();
     partGeo.setAttribute("position", new THREE.BufferAttribute(partPos, 3));
-    const particles = new THREE.Points(
-      partGeo,
-      new THREE.PointsMaterial({ color: 0xfde68a, size: 0.36, transparent: true, opacity: 0.72 })
-    );
-    scene.add(particles);
+    scene.add(new THREE.Points(partGeo, new THREE.PointsMaterial({ color: 0xfef08a, size: 0.35, transparent: true, opacity: 0.7 })));
 
-    const shockGeo = new THREE.RingGeometry(0.4, 1.0, 28);
-    const shockMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide, transparent: true, opacity: 0 });
-    const shockWave = new THREE.Mesh(shockGeo, shockMat);
+    const shockWave = new THREE.Mesh(
+      new THREE.RingGeometry(0.4, 0.95, 24),
+      new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+    );
     shockWave.rotation.x = -Math.PI / 2;
     scene.add(shockWave);
     let shockTimer = 0;
 
-    function createRobloxRig(shirtHex, pantsHex) {
+    function createMcRig(shirtHex, pantsHex) {
       const root = new THREE.Group();
-      const skin = new THREE.MeshStandardMaterial({ color: 0xfcd34d, roughness: 0.6 });
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.68, 0.34), new THREE.MeshStandardMaterial({ color: shirtHex, roughness: 0.55 }));
+      const skin = new THREE.MeshStandardMaterial({ color: 0xfcd34d, map: blockTex, roughness: 0.7 });
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.68, 0.34), new THREE.MeshStandardMaterial({ color: shirtHex, map: blockTex, roughness: 0.65 }));
       torso.position.y = 0.84; torso.castShadow = true; root.add(torso);
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), skin);
       head.position.y = 1.46; head.castShadow = true; root.add(head);
-      const pants = new THREE.MeshStandardMaterial({ color: pantsHex, roughness: 0.7 });
+      const pants = new THREE.MeshStandardMaterial({ color: pantsHex, map: blockTex, roughness: 0.75 });
       const armL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.64, 0.26), skin); armL.position.set(-0.45, 0.84, 0); root.add(armL);
       const armR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.64, 0.26), skin); armR.position.set(0.45, 0.84, 0); root.add(armR);
       const legL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.5, 0.3), pants); legL.position.set(-0.17, 0.25, 0); root.add(legL);
@@ -332,16 +326,15 @@
       return { root, armL, armR, legL, legR, vx: 0, vy: 0, vz: 0, grounded: false, knockTimer: 0 };
     }
 
-    const player = createRobloxRig(0x0ea5e9, 0x0f172a);
+    const player = createMcRig(0x0ea5e9, 0x0f172a);
     scene.add(player.root);
     const bots = [
-      createRobloxRig(0xf43f5e, 0x334155),
-      createRobloxRig(0x10b981, 0x1e293b),
-      createRobloxRig(0xf59e0b, 0x27272a),
-      createRobloxRig(0xa855f7, 0x1e293b),
+      createMcRig(0xf43f5e, 0x334155),
+      createMcRig(0x10b981, 0x1e293b),
+      createMcRig(0xf59e0b, 0x27272a),
+      createMcRig(0xa855f7, 0x1e293b),
     ];
     bots.forEach(b => scene.add(b.root));
-
     buildCitadel();
 
     let joyX = 0, joyZ = 0, joyActive = false, joyId = null;
@@ -362,21 +355,16 @@
     function resetJoy() { joyActive = false; joyId = null; joyX = 0; joyZ = 0; joyKnob.style.transform = "translate(0px, 0px)"; }
 
     document.getElementById("btn-jump").addEventListener("pointerdown", () => {
-      if (player.grounded) { player.vy = 9.8; player.grounded = false; }
+      if (player.grounded) { player.vy = 9.6; player.grounded = false; }
     });
 
     let pushCd = 0, camShake = 0;
     const btnPush = document.getElementById("btn-push");
     btnPush.addEventListener("pointerdown", () => {
       if (pushCd > 0) return;
-      pushCd = 1.1;
-      btnPush.classList.add("cooldown");
-      player.armR.rotation.x = -1.65;
+      pushCd = 1.25; btnPush.classList.add("cooldown"); player.armR.rotation.x = -1.45;
       shockWave.position.set(player.root.position.x, player.root.position.y + 0.35, player.root.position.z);
-      shockWave.scale.setScalar(1);
-      shockMat.opacity = 0.85;
-      shockTimer = 0.35;
-      camShake = 0.35;
+      shockWave.scale.setScalar(1); shockWave.material.opacity = 0.75; shockTimer = 0.28; camShake = 0.2;
 
       const forward = new THREE.Vector3(Math.sin(player.root.rotation.y), 0, Math.cos(player.root.rotation.y));
       bots.forEach(b => {
@@ -384,19 +372,15 @@
         const dy = Math.abs(b.root.position.y - player.root.position.y);
         const dz = b.root.position.z - player.root.position.z;
         const dist = Math.hypot(dx, dz);
-        if (dy < 3.0 && dist < 4.3) {
+        if (dy < 2.6 && dist < 3.6) {
           const nx = dist > 0.01 ? dx / dist : forward.x;
           const nz = dist > 0.01 ? dz / dist : forward.z;
-          b.vx = nx * 19.5;
-          b.vz = nz * 19.5;
-          b.vy = 7.2;
-          b.grounded = false;
-          b.knockTimer = 0.78;
+          b.vx = nx * 15.5; b.vz = nz * 15.5; b.vy = 4.9; b.grounded = false; b.knockTimer = 0.45;
         }
       });
     });
 
-    let score = 0, roundTime = 4.0, phase = "wait", targetColor = COLORS[0], gameOver = false;
+    let score = 0, gameOver = false;
     const scoreEl = document.getElementById("score"), floorEl = document.getElementById("floor");
     const timerEl = document.getElementById("timer"), targetNameEl = document.getElementById("target-name");
     const targetSwatchEl = document.getElementById("target-swatch"), overlay = document.getElementById("overlay");
@@ -407,30 +391,29 @@
       return 2;
     }
 
-    function startRound() {
-      targetColor = COLORS[Math.floor(Math.random() * COLORS.length)];
-      targetNameEl.textContent = targetColor.name;
-      targetSwatchEl.style.background = targetColor.css;
-      roundTime = Math.max(2.2, 4.2 - score * 0.1);
-      phase = "wait";
+    function setFloorTarget(fIdx) {
+      floorState[fIdx].target = COLORS[Math.floor(Math.random() * COLORS.length)];
+      floorState[fIdx].timer = Math.max(2.3, 4.2 - score * 0.08);
+      floorState[fIdx].phase = "wait";
     }
 
     function resetGame() {
-      score = 0; gameOver = false; scoreEl.textContent = "0";
-      overlay.classList.remove("show");
+      score = 0; gameOver = false; scoreEl.textContent = "0"; overlay.classList.remove("show");
       player.root.position.set(0, 2.2, 0); player.vx = player.vy = player.vz = 0; player.knockTimer = 0;
       bots.forEach((b, i) => {
         const ang = (i / bots.length) * Math.PI * 2;
-        b.root.position.set(Math.cos(ang) * 2.2, 2.2, Math.sin(ang) * 2.2);
+        b.root.position.set(Math.cos(ang) * 2.4, 2.2, Math.sin(ang) * 2.4);
         b.vx = b.vy = b.vz = 0; b.knockTimer = 0;
       });
       buildAllFloors();
-      startRound();
+      for (let f = 0; f < 3; f++) { setFloorTarget(f); floorState[f].phase = f === 0 ? "wait" : "idle"; }
     }
     document.getElementById("restart").addEventListener("click", resetGame);
 
     function stepEntity(ent, dt, isPlayer) {
       if (ent.knockTimer > 0) ent.knockTimer = Math.max(0, ent.knockTimer - dt);
+      const fIdx = getFloorIndex(ent.root.position.y);
+      const activeTarget = floorState[fIdx]?.target || floorState[0].target;
 
       if (isPlayer) {
         if (ent.knockTimer <= 0) {
@@ -439,43 +422,32 @@
           if (Math.hypot(joyX, joyZ) > 0.12) ent.root.rotation.y = Math.atan2(joyX, joyZ);
         }
       } else if (ent.knockTimer <= 0) {
-        const fIdx = getFloorIndex(ent.root.position.y);
         const fTiles = floors[fIdx] || floors[0];
         let best = null, bestD = 999;
         for (const t of fTiles) {
-          if (t.falling || t.color.name !== targetColor.name) continue;
+          if (t.falling || t.color.name !== activeTarget.name) continue;
           const d = t.mesh.position.distanceTo(ent.root.position);
           if (d < bestD) { bestD = d; best = t.mesh.position; }
         }
         if (best) {
           const dx = best.x - ent.root.position.x, dz = best.z - ent.root.position.z, len = Math.hypot(dx, dz) || 1;
-          ent.vx = THREE.MathUtils.lerp(ent.vx, (dx / len) * 3.4, 0.07);
-          ent.vz = THREE.MathUtils.lerp(ent.vz, (dz / len) * 3.4, 0.07);
+          ent.vx = THREE.MathUtils.lerp(ent.vx, (dx / len) * 3.5, 0.08);
+          ent.vz = THREE.MathUtils.lerp(ent.vz, (dz / len) * 3.5, 0.08);
         }
-        ent.vx *= 0.96; ent.vz *= 0.96;
+        ent.vx *= 0.95; ent.vz *= 0.95;
       }
 
       ent.vy -= 22 * dt;
-      ent.root.position.x += ent.vx * dt;
-      ent.root.position.y += ent.vy * dt;
-      ent.root.position.z += ent.vz * dt;
+      ent.root.position.x += ent.vx * dt; ent.root.position.y += ent.vy * dt; ent.root.position.z += ent.vz * dt;
 
       ent.grounded = false;
       for (let f = 0; f < 3; f++) {
         const baseY = FLOOR_Y[f];
-        if (Math.abs(ent.root.position.y - (baseY + 0.28)) > 1.15) continue;
+        if (Math.abs(ent.root.position.y - (baseY + 0.29)) > 1.15) continue;
         for (const t of floors[f]) {
           if (t.falling) continue;
-          if (
-            Math.abs(ent.root.position.x - t.mesh.position.x) < TILE * 0.58 &&
-            Math.abs(ent.root.position.z - t.mesh.position.z) < TILE * 0.58 &&
-            ent.root.position.y <= baseY + 0.34 &&
-            ent.vy <= 0
-          ) {
-            ent.root.position.y = baseY + 0.28;
-            ent.vy = 0;
-            ent.grounded = true;
-            break;
+          if (Math.abs(ent.root.position.x - t.mesh.position.x) < TILE * 0.58 && Math.abs(ent.root.position.z - t.mesh.position.z) < TILE * 0.58 && ent.root.position.y <= baseY + 0.35 && ent.vy <= 0) {
+            ent.root.position.y = baseY + 0.29; ent.vy = 0; ent.grounded = true; break;
           }
         }
         if (ent.grounded) break;
@@ -494,29 +466,18 @@
       requestAnimationFrame(animate);
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
 
-      moonGroup.rotation.z = Math.sin(now * 0.0012) * 0.06;
-      moonFlag.rotation.y = Math.sin(now * 0.005) * 0.24;
-      flags.forEach(fl => { fl.rotation.y = Math.sin(now * 0.006 + fl.userData.phase) * 0.28; });
+      moonGroup.rotation.z = Math.sin(now * 0.0012) * 0.05;
+      moonBanner.rotation.z = Math.sin(now * 0.004) * 0.08;
+      banners.forEach(bn => { bn.rotation.z = Math.sin(now * 0.005 + bn.userData.phase) * 0.05; });
 
       const pArr = partGeo.attributes.position.array;
       for (let i = 0; i < PART_COUNT; i++) {
-        pArr[i * 3] += partVel[i * 3] * dt;
-        pArr[i * 3 + 1] += partVel[i * 3 + 1] * dt;
-        pArr[i * 3 + 2] += partVel[i * 3 + 2] * dt;
-        if (pArr[i * 3 + 1] > 15) {
-          pArr[i * 3] = (Math.random() - 0.5) * 44;
-          pArr[i * 3 + 1] = -21;
-          pArr[i * 3 + 2] = (Math.random() - 0.5) * 44;
-        }
+        pArr[i * 3] += partVel[i * 3] * dt; pArr[i * 3 + 1] += partVel[i * 3 + 1] * dt; pArr[i * 3 + 2] += partVel[i * 3 + 2] * dt;
+        if (pArr[i * 3 + 1] > 15) { pArr[i * 3] = (Math.random() - 0.5) * 44; pArr[i * 3 + 1] = -21; pArr[i * 3 + 2] = (Math.random() - 0.5) * 44; }
       }
       partGeo.attributes.position.needsUpdate = true;
 
-      if (shockTimer > 0) {
-        shockTimer = Math.max(0, shockTimer - dt);
-        shockWave.scale.addScalar(dt * 14);
-        shockMat.opacity = (shockTimer / 0.35) * 0.85;
-      }
-
+      if (shockTimer > 0) { shockTimer = Math.max(0, shockTimer - dt); shockWave.scale.addScalar(dt * 12); shockWave.material.opacity = (shockTimer / 0.28) * 0.75; }
       if (pushCd > 0) { pushCd = Math.max(0, pushCd - dt); if (pushCd === 0) btnPush.classList.remove("cooldown"); }
 
       if (!gameOver) {
@@ -530,22 +491,33 @@
           }
         });
 
-        const curFloor = getFloorIndex(player.root.position.y) + 1;
-        floorEl.textContent = String(curFloor);
+        const counts = [0, 0, 0];
+        const pf = getFloorIndex(player.root.position.y);
+        counts[pf]++;
+        bots.forEach(b => counts[getFloorIndex(b.root.position.y)]++);
 
-        roundTime -= dt;
-        timerEl.textContent = Math.max(0, roundTime).toFixed(1);
-        if (roundTime <= 0 && phase === "wait") {
-          phase = "drop";
-          for (let f = 0; f < 3; f++) {
-            floors[f].forEach(t => { if (t.color.name !== targetColor.name) t.falling = true; });
+        for (let f = 0; f < 3; f++) {
+          const st = floorState[f];
+          const canDrop = (f === 0) || (counts[f] >= 2);
+          if (!canDrop) { st.phase = "idle"; continue; }
+          if (st.phase === "idle") { st.phase = "wait"; st.timer = Math.max(2.3, 4.2 - score * 0.08); }
+          st.timer -= dt;
+          if (st.timer <= 0 && st.phase === "wait") {
+            st.phase = "drop";
+            floors[f].forEach(t => { if (t.color.name !== st.target.name) t.falling = true; });
+            st.timer = 2.0;
+          } else if (st.timer <= 0 && st.phase === "drop") {
+            if (f === 0) { score += 1; scoreEl.textContent = String(score); }
+            buildFloor(f);
+            setFloorTarget(f);
           }
-          roundTime = 2.0;
-        } else if (roundTime <= 0 && phase === "drop") {
-          score += 1; scoreEl.textContent = String(score);
-          buildAllFloors();
-          startRound();
         }
+
+        const curSt = floorState[pf];
+        floorEl.textContent = String(pf + 1);
+        targetNameEl.textContent = curSt.target.name;
+        targetSwatchEl.style.background = curSt.target.css;
+        timerEl.textContent = curSt.phase === "idle" ? "انتظار 2" : Math.max(0, curSt.timer).toFixed(1) + "s";
 
         if (player.root.position.y < -24) {
           gameOver = true;
@@ -554,33 +526,18 @@
         }
       }
 
-      for (let f = 0; f < 3; f++) {
-        for (const t of floors[f]) {
-          if (t.falling) {
-            t.vy -= 26 * dt;
-            t.mesh.position.y += t.vy * dt;
-          }
-        }
-      }
+      for (let f = 0; f < 3; f++) for (const t of floors[f]) if (t.falling) { t.vy -= 26 * dt; t.mesh.position.y += t.vy * dt; }
 
       camShake = Math.max(0, camShake - dt * 1.4);
-      const sx = (Math.random() - 0.5) * camShake;
-      const sy = (Math.random() - 0.5) * camShake;
-      const desired = new THREE.Vector3(
-        player.root.position.x * 0.65 + sx,
-        player.root.position.y + 13.2 + sy,
-        player.root.position.z * 0.65 + 16.5
-      );
-      camera.position.lerp(desired, 0.09);
+      const sx = (Math.random() - 0.5) * camShake, sy = (Math.random() - 0.5) * camShake;
+      camera.position.lerp(new THREE.Vector3(player.root.position.x * 0.65 + sx, player.root.position.y + 13.2 + sy, player.root.position.z * 0.65 + 16.5), 0.09);
       camera.lookAt(player.root.position.x * 0.5, player.root.position.y + 0.5, player.root.position.z * 0.5);
       renderer.render(scene, camera);
     }
     requestAnimationFrame(animate);
 
     addEventListener("resize", () => {
-      camera.aspect = innerWidth / innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(innerWidth, innerHeight);
+      camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight);
     });
   </script>
 </body>
