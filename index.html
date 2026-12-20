@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -98,7 +97,6 @@
     renderer.toneMappingExposure = 1.08;
     document.body.appendChild(renderer.domElement);
 
-    // إضاءة واقعية
     scene.add(new THREE.HemisphereLight(0xdbeafe, 0x475569, 0.85));
     const sun = new THREE.DirectionalLight(0xfff1d0, 1.85);
     sun.position.set(22, 36, 18);
@@ -112,7 +110,6 @@
     sun.shadow.bias = -0.0005;
     scene.add(sun);
 
-    // خامة حجر HD مع تشققات
     function makeStoneTexture(seed = 1) {
       const c = document.createElement("canvas");
       c.width = 512; c.height = 512;
@@ -133,7 +130,6 @@
           ctx.fillRect(x + 2, y + 2, 512 / cols - 4, 512 / rows - 4);
         }
       }
-      // تشققات وآثار دمار
       ctx.strokeStyle = "rgba(20, 18, 16, 0.72)";
       for (let i = 0; i < 28; i++) {
         let cx = rnd() * 512, cy = rnd() * 512;
@@ -166,7 +162,6 @@
       return new THREE.CanvasTexture(c);
     }
 
-    // نجوم في السماء النهارية + هلال أصفر بخيط وعلم Rad
     const starPts = [];
     for (let i = 0; i < 360; i++) {
       const th = Math.random() * Math.PI * 2;
@@ -197,7 +192,6 @@
     moonGroup.add(moonFlag);
     scene.add(moonGroup);
 
-    // 3 طوابق مترابطة
     const GRID = 14, TILE = 1.62, GAP = 0.16;
     const FLOOR_Y = [0, -7.5, -15];
     const COLORS = [
@@ -237,7 +231,6 @@
       for (let i = 0; i < 3; i++) buildFloor(i);
     }
 
-    // قلعة واحدة موحّدة بثلاثة طوابق وآثار دمار HD + أعلام Rad
     const flags = [];
     function buildCitadel() {
       const stoneTex = makeStoneTexture(3);
@@ -260,15 +253,13 @@
         m.castShadow = true; m.receiveShadow = true;
         scene.add(m);
 
-        // آثار دمار وشرفات مكسورة أعلى الجدار
         for (let off = -span / 2 + 2.2; off <= span / 2 - 2.2; off += 3.3) {
-          if (Math.random() < 0.28) continue; // ثغرة دمار
+          if (Math.random() < 0.28) continue;
           const mh = 0.7 + Math.random() * 1.1;
           const merlon = new THREE.Mesh(new THREE.BoxGeometry(1.2, mh, 2.0), wallMat);
           merlon.position.set(axis === "x" ? x + off : x, 5.2 + mh * 0.5, axis === "z" ? z + off : z);
           scene.add(merlon);
         }
-        // كتل صخرية متآكلة على جوانب الجدار
         for (let k = 0; k < 5; k++) {
           const rubble = new THREE.Mesh(new THREE.DodecahedronGeometry(0.85 + Math.random() * 0.7, 0), darkStone);
           const off = (Math.random() - 0.5) * span * 0.85;
@@ -278,7 +269,6 @@
         }
       });
 
-      // أبراج ركنية + أعلام Rad
       const flagTex = makeRadFlagTexture();
       const flagMat = new THREE.MeshBasicMaterial({ map: flagTex, side: THREE.DoubleSide });
       const poleMat = new THREE.MeshStandardMaterial({ color: 0x292524, metalness: 0.5, roughness: 0.4 });
@@ -300,7 +290,6 @@
       });
     }
 
-    // جزيئات تطاير (عصور وسطى: غبار حجري + شرار)
     const PART_COUNT = 260;
     const partPos = new Float32Array(PART_COUNT * 3);
     const partVel = new Float32Array(PART_COUNT * 3);
@@ -320,7 +309,6 @@
     );
     scene.add(particles);
 
-    // موجة دف مرئية
     const shockGeo = new THREE.RingGeometry(0.4, 1.0, 28);
     const shockMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide, transparent: true, opacity: 0 });
     const shockWave = new THREE.Mesh(shockGeo, shockMat);
@@ -328,7 +316,6 @@
     scene.add(shockWave);
     let shockTimer = 0;
 
-    // سكن روبلوكس مصغّر
     function createRobloxRig(shirtHex, pantsHex) {
       const root = new THREE.Group();
       const skin = new THREE.MeshStandardMaterial({ color: 0xfcd34d, roughness: 0.6 });
@@ -357,7 +344,6 @@
 
     buildCitadel();
 
-    // تحكم جويستيك + نط + دف
     let joyX = 0, joyZ = 0, joyActive = false, joyId = null;
     const joyZone = document.getElementById("joy-zone"), joyKnob = document.getElementById("joy-knob"), maxR = 42;
     joyZone.addEventListener("pointerdown", e => { joyActive = true; joyId = e.pointerId; joyZone.setPointerCapture(joyId); updateJoy(e); });
@@ -410,7 +396,6 @@
       });
     });
 
-    // منطق اللعب
     let score = 0, roundTime = 4.0, phase = "wait", targetColor = COLORS[0], gameOver = false;
     const scoreEl = document.getElementById("score"), floorEl = document.getElementById("floor");
     const timerEl = document.getElementById("timer"), targetNameEl = document.getElementById("target-name");
@@ -513,7 +498,6 @@
       moonFlag.rotation.y = Math.sin(now * 0.005) * 0.24;
       flags.forEach(fl => { fl.rotation.y = Math.sin(now * 0.006 + fl.userData.phase) * 0.28; });
 
-      // تحريك جزيئات العصور الوسطى
       const pArr = partGeo.attributes.position.array;
       for (let i = 0; i < PART_COUNT; i++) {
         pArr[i * 3] += partVel[i * 3] * dt;
