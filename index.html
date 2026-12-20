@@ -3,25 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Color Block MC - Rad Citadel</title>
+  <title>Color Block HDR - Rad Citadel</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #38bdf8; font-family: system-ui, -apple-system, sans-serif; }
-    #hud {
-      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 20;
-      display: flex; justify-content: space-between; align-items: center; pointer-events: none; gap: 8px; flex-wrap: wrap;
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0f172a; font-family: system-ui, -apple-system, sans-serif; }
+
+    #hud-corners {
+      position: fixed; inset: 10px; z-index: 20; pointer-events: none;
+      display: flex; justify-content: space-between; align-items: flex-start;
     }
-    .pill {
-      background: rgba(15, 23, 42, 0.82); color: #f8fafc; padding: 8px 14px; border-radius: 10px;
-      font-weight: 800; font-size: 13px; border: 2px solid rgba(255,255,255,0.22);
-      box-shadow: 0 4px 0 rgba(0,0,0,0.35);
+    .corner-col { display: flex; flex-direction: column; gap: 6px; }
+    .corner-col.end { align-items: flex-end; }
+    .stat {
+      background: rgba(15, 23, 42, 0.72); color: #f8fafc; padding: 6px 11px; border-radius: 9px;
+      font-weight: 800; font-size: 12px; border: 1px solid rgba(255,255,255,0.2);
+      backdrop-filter: blur(6px); box-shadow: 0 3px 10px rgba(0,0,0,0.35);
     }
-    #target-color { display: inline-flex; align-items: center; gap: 8px; }
-    #target-swatch { width: 16px; height: 16px; border-radius: 3px; border: 2px solid #fff; display: inline-block; }
+    .stat.glint {
+      animation: glintPop 0.55s ease;
+      border-color: #fde047;
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.9);
+    }
+    @keyframes glintPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.16); color: #fef08a; }
+      100% { transform: scale(1); }
+    }
+
+    #center-color {
+      position: fixed; top: 54px; left: 50%; transform: translateX(-50%); z-index: 21;
+      pointer-events: none; display: flex; align-items: center; gap: 10px;
+      background: rgba(15, 23, 42, 0.78); color: #fff; padding: 8px 18px; border-radius: 14px;
+      border: 2px solid rgba(255,255,255,0.28); font-weight: 900; font-size: 15px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    #center-swatch { width: 22px; height: 22px; border-radius: 5px; border: 2px solid #fff; }
 
     #joy-zone {
       position: fixed; left: 24px; bottom: 24px; width: 136px; height: 136px; z-index: 25;
-      border-radius: 50%; background: rgba(15, 23, 42, 0.36); border: 2px solid rgba(255,255,255,0.35);
+      border-radius: 50%; background: rgba(15, 23, 42, 0.35); border: 2px solid rgba(255,255,255,0.35);
     }
     #joy-knob {
       position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px;
@@ -43,17 +63,31 @@
 
     #overlay {
       position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center;
-      background: rgba(15, 23, 42, 0.85); color: #fff; flex-direction: column; gap: 14px;
+      background: rgba(15, 23, 42, 0.86); color: #fff; flex-direction: column; gap: 14px;
     }
     #overlay.show { display: flex; }
     #restart { padding: 12px 28px; border-radius: 10px; border: 2px solid #fff; background: #ef4444; color: #fff; font-size: 17px; font-weight: 900; cursor: pointer; }
   </style>
 </head>
 <body>
-  <div id="hud">
-    <div class="pill">النقاط: <span id="score">0</span> | طابق <span id="floor">1</span>/3</div>
-    <div class="pill" id="target-color">اللون: <span id="target-swatch"></span><span id="target-name">-</span></div>
-    <div class="pill">الوقت: <span id="timer">4.0</span>s</div>
+  <div id="hud-corners">
+    <div class="corner-col">
+      <div class="stat">المتبقون: <span id="alive">5</span></div>
+      <div class="stat">البنق: <span id="ping">--</span>ms</div>
+      <div class="stat">إسقاط بالدف: <span id="pushed-out">0</span></div>
+    </div>
+    <div class="corner-col end">
+      <div class="stat" id="score-box">النقاط: <span id="score">0</span></div>
+      <div class="stat">مشاركات: <span id="plays">0</span></div>
+      <div class="stat">أول (فوز): <span id="wins">0</span></div>
+    </div>
+  </div>
+
+  <div id="center-color">
+    <span id="center-swatch"></span>
+    <span id="center-name">-</span>
+    <span>|</span>
+    <span id="center-timer">4.0s</span>
   </div>
 
   <div id="joy-zone"><div id="joy-knob"></div></div>
@@ -63,7 +97,7 @@
   </div>
 
   <div id="overlay">
-    <h2>سقطت من القلعة!</h2>
+    <h2 id="over-title">انتهت الجولة!</h2>
     <div id="final-score" style="font-size:20px;">النقاط: 0</div>
     <button id="restart">إعادة اللعب</button>
   </div>
@@ -72,35 +106,34 @@
     import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x7dd3fc, 0.0075);
+    scene.fog = new THREE.FogExp2(0x7dd3fc, 0.0065);
 
     const skyCanvas = document.createElement("canvas");
     skyCanvas.width = 16; skyCanvas.height = 128;
     const sctx = skyCanvas.getContext("2d");
     const grad = sctx.createLinearGradient(0, 0, 0, 128);
-    grad.addColorStop(0, "#0284c7");
-    grad.addColorStop(0.65, "#7dd3fc");
+    grad.addColorStop(0, "#0369a1");
+    grad.addColorStop(0.62, "#7dd3fc");
     grad.addColorStop(1, "#fef08a");
-    sctx.fillStyle = grad;
-    sctx.fillRect(0, 0, 16, 128);
+    sctx.fillStyle = grad; sctx.fillRect(0, 0, 16, 128);
     scene.background = new THREE.CanvasTexture(skyCanvas);
 
-    const camera = new THREE.PerspectiveCamera(56, innerWidth / innerHeight, 0.1, 300);
+    const camera = new THREE.PerspectiveCamera(56, innerWidth / innerHeight, 0.1, 320);
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setSize(innerWidth, innerHeight);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.24;
     document.body.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x3f3f46, 0.95));
-    const sun = new THREE.DirectionalLight(0xfffbeb, 1.9);
-    sun.position.set(24, 38, 18);
+    scene.add(new THREE.HemisphereLight(0xf0f9ff, 0x3f3f46, 1.05));
+    const sun = new THREE.DirectionalLight(0xfffbeb, 2.25);
+    sun.position.set(26, 40, 20);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
-    const d = 34;
+    const d = 36;
     sun.shadow.camera.left = -d; sun.shadow.camera.right = d;
     sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
     sun.shadow.bias = -0.0004;
@@ -120,19 +153,19 @@
 
     const blockTex = pixelTex((ctx, s) => {
       ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, s, s);
-      ctx.fillStyle = "rgba(255,255,255,0.22)"; ctx.fillRect(2, 2, s - 4, 8);
-      ctx.fillStyle = "rgba(0,0,0,0.18)"; ctx.fillRect(0, s - 8, s, 8);
-      ctx.strokeStyle = "rgba(0,0,0,0.22)"; ctx.lineWidth = 3; ctx.strokeRect(1.5, 1.5, s - 3, s - 3);
+      ctx.fillStyle = "rgba(255,255,255,0.28)"; ctx.fillRect(2, 2, s - 4, 8);
+      ctx.fillStyle = "rgba(0,0,0,0.22)"; ctx.fillRect(0, s - 8, s, 8);
+      ctx.strokeStyle = "rgba(0,0,0,0.28)"; ctx.lineWidth = 3; ctx.strokeRect(1.5, 1.5, s - 3, s - 3);
     }, 32);
 
-    const stoneWallTex = pixelTex((ctx, s) => {
+    const stoneTex = pixelTex((ctx, s) => {
       ctx.fillStyle = "#6b6661"; ctx.fillRect(0, 0, s, s);
       const rows = 4, h = s / rows;
       for (let r = 0; r < rows; r++) {
         const y = r * h, off = (r % 2) * (s / 4);
         for (let c = -1; c < 3; c++) {
           const x = c * (s / 2) + off;
-          ctx.fillStyle = ((r + c) % 2 === 0) ? "#78716c" : "#57534e";
+          ctx.fillStyle = ((r + c) % 2 === 0) ? "#857f78" : "#57534e";
           ctx.fillRect(x + 1, y + 1, s / 2 - 2, h - 2);
         }
       }
@@ -141,7 +174,18 @@
       ctx.fillRect(s * 0.72, s * 0.15, 2, s * 0.28);
     }, 64, 8, 4);
 
-    function makeMcBannerTex() {
+    const woodGateTex = pixelTex((ctx, s) => {
+      ctx.fillStyle = "#5c3a21"; ctx.fillRect(0, 0, s, s);
+      for (let i = 0; i < 8; i++) {
+        ctx.fillStyle = i % 2 === 0 ? "#6e472b" : "#4a2e19";
+        ctx.fillRect(i * (s / 8), 0, s / 8 - 1, s);
+      }
+      ctx.fillStyle = "#292524";
+      ctx.fillRect(0, s * 0.25, s, 6);
+      ctx.fillRect(0, s * 0.75, s, 6);
+    }, 64, 1, 1);
+
+    function makeRadBannerTex() {
       const c = document.createElement("canvas");
       c.width = 128; c.height = 256;
       const ctx = c.getContext("2d");
@@ -149,54 +193,33 @@
       ctx.fillStyle = "#991b1b"; ctx.fillRect(0, 0, 128, 256);
       ctx.fillStyle = "#7f1d1d"; ctx.fillRect(0, 0, 16, 256); ctx.fillRect(112, 0, 16, 256);
       ctx.fillStyle = "#facc15"; ctx.fillRect(0, 0, 128, 18);
-      ctx.fillStyle = "#fef9c3";
-      ctx.font = "900 44px monospace";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#fef9c3"; ctx.font = "900 44px monospace";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText("RAD", 64, 118);
-      // طرف بنر ماين كرافت المسنن
-      ctx.fillStyle = "#38bdf8";
+      ctx.fillStyle = "#7dd3fc";
       for (let i = 0; i < 4; i++) {
         ctx.beginPath();
-        ctx.moveTo(i * 32, 256);
-        ctx.lineTo(i * 32 + 16, 224);
-        ctx.lineTo((i + 1) * 32, 256);
-        ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(i * 32, 256); ctx.lineTo(i * 32 + 16, 224); ctx.lineTo((i + 1) * 32, 256);
+        ctx.closePath(); ctx.fill();
       }
       const tex = new THREE.CanvasTexture(c);
       tex.magFilter = THREE.NearestFilter;
       return tex;
     }
 
-    // نجوم + هلال معلق بخيط
-    const starPts = [];
-    for (let i = 0; i < 280; i++) {
-      const th = Math.random() * Math.PI * 2, ph = Math.random() * Math.PI * 0.42, r = 78 + Math.random() * 20;
-      starPts.push(r * Math.sin(ph) * Math.cos(th), 18 + r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th));
+    function createBatStatue() {
+      const g = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.85, metalness: 0.2 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.2, 1.0), mat);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.95), mat); head.position.y = 1.5;
+      const earL = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.8, 4), mat); earL.position.set(-0.32, 2.25, 0);
+      const earR = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.8, 4), mat); earR.position.set(0.32, 2.25, 0);
+      const wingL = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.35, 0.25), mat); wingL.position.set(-2.1, 0.45, 0); wingL.rotation.z = 0.2;
+      const wingR = new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.35, 0.25), mat); wingR.position.set(2.1, 0.45, 0); wingR.rotation.z = -0.2;
+      g.add(body, head, earL, earR, wingL, wingR);
+      g.scale.setScalar(1.35);
+      return g;
     }
-    const starGeo = new THREE.BufferGeometry();
-    starGeo.setAttribute("position", new THREE.Float32BufferAttribute(starPts, 3));
-    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.85, transparent: true, opacity: 0.8 })));
-
-    const moonGroup = new THREE.Group();
-    moonGroup.position.set(-16, 22, -23);
-    const crescent = new THREE.Mesh(
-      new THREE.TorusGeometry(3.4, 1.0, 12, 28, Math.PI * 1.35),
-      new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xd97706, emissiveIntensity: 0.4, roughness: 0.4 })
-    );
-    crescent.rotation.z = 0.4;
-    moonGroup.add(crescent);
-    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 7.2, 6), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-    cord.position.set(0.4, -4.4, 0);
-    moonGroup.add(cord);
-    const moonBanner = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.6, 5.2),
-      new THREE.MeshBasicMaterial({ map: makeMcBannerTex(), side: THREE.DoubleSide })
-    );
-    moonBanner.position.set(1.6, -9.8, 0);
-    moonGroup.add(moonBanner);
-    scene.add(moonGroup);
 
     const GRID = 14, TILE = 1.62, GAP = 0.16;
     const FLOOR_Y = [0, -7.5, -15];
@@ -227,7 +250,7 @@
           const color = COLORS[(r * 5 + c * 2 + fIdx * 3 + Math.floor(Math.random() * COLORS.length)) % COLORS.length];
           const mesh = new THREE.Mesh(
             new THREE.BoxGeometry(TILE, 0.58, TILE),
-            new THREE.MeshStandardMaterial({ color: color.hex, map: blockTex, roughness: 0.65, metalness: 0.04 })
+            new THREE.MeshStandardMaterial({ color: color.hex, map: blockTex, roughness: 0.55, metalness: 0.08 })
           );
           mesh.position.set(c * (TILE + GAP) - halfSpan + TILE / 2, yBase, r * (TILE + GAP) - halfSpan + TILE / 2);
           mesh.castShadow = true; mesh.receiveShadow = true;
@@ -237,106 +260,100 @@
       }
     }
 
-    function buildAllFloors() {
-      for (let i = 0; i < 3; i++) buildFloor(i);
-    }
+    function buildAllFloors() { for (let i = 0; i < 3; i++) buildFloor(i); }
 
-    // جدار قلعة واحد بآثار دمار + بنرات ماين كرافت RAD
     const banners = [];
     function buildCitadel() {
-      const wallMat = new THREE.MeshStandardMaterial({ map: stoneWallTex, roughness: 0.92 });
+      const wallMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.88 });
+      const vineMat = new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.9 });
       const radius = halfSpan + 1.5;
       const wallH = 22.5, wallCenterY = -6.2, span = radius * 2 + 2.4;
 
       const walls = [
-        [0, wallCenterY, -radius, span, wallH, 1.8, "x", 1],
-        [0, wallCenterY, radius, span, wallH, 1.8, "x", -1],
-        [-radius, wallCenterY, 0, 1.8, wallH, span, "z", 1],
-        [radius, wallCenterY, 0, 1.8, wallH, span, "z", -1],
+        [0, wallCenterY, -radius, span, wallH, 1.8, "x", 0],
+        [0, wallCenterY, radius, span, wallH, 1.8, "x", Math.PI],
+        [-radius, wallCenterY, 0, 1.8, wallH, span, "z", Math.PI / 2],
+        [radius, wallCenterY, 0, 1.8, wallH, span, "z", -Math.PI / 2],
       ];
-      walls.forEach(([x, y, z, w, h, d, axis, dir]) => {
+      walls.forEach(([x, y, z, w, h, d, axis, ry]) => {
         const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
         m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
         scene.add(m);
 
-        for (let off = -span / 2 + 2.2; off <= span / 2 - 2.2; off += 3.3) {
-          if (Math.random() < 0.25) continue;
-          const mh = 0.75 + Math.random() * 1.05;
-          const merlon = new THREE.Mesh(new THREE.BoxGeometry(1.2, mh, 2.0), wallMat);
-          merlon.position.set(axis === "x" ? x + off : x, 5.2 + mh * 0.5, axis === "z" ? z + off : z);
-          scene.add(merlon);
+        // أعشاب قديمة متسلقة
+        for (let v = 0; v < 4; v++) {
+          const vine = new THREE.Mesh(new THREE.BoxGeometry(1.4, 7 + Math.random() * 6, 0.35), vineMat);
+          const off = (Math.random() - 0.5) * (span - 6);
+          vine.position.set(axis === "x" ? off : x + (x > 0 ? -1.05 : 1.05), -2, axis === "z" ? off : z + (z > 0 ? -1.05 : 1.05));
+          scene.add(vine);
         }
       });
 
-      const bannerTex = makeMcBannerTex();
-      const bannerMat = new THREE.MeshBasicMaterial({ map: bannerTex, side: THREE.DoubleSide });
+      // باب قلعة خشبي عملاق فوق بداية الساحة
+      const gate = new THREE.Mesh(
+        new THREE.BoxGeometry(8.2, 6.2, 1.2),
+        new THREE.MeshStandardMaterial({ map: woodGateTex, roughness: 0.85 })
+      );
+      gate.position.set(0, 3.2, -radius + 1.1);
+      scene.add(gate);
+
+      // نوافذ بقضبان حديد
+      const barMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.35 });
+      [[-10, 2.2, -radius + 1.05, 0], [10, 2.2, -radius + 1.05, 0], [-7, 2.2, radius - 1.05, 0], [7, 2.2, radius - 1.05, 0]].forEach(([wx, wy, wz]) => {
+        const winBg = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.2, 0.3), new THREE.MeshBasicMaterial({ color: 0x090d16 }));
+        winBg.position.set(wx, wy, wz); scene.add(winBg);
+        for (let b = -1; b <= 1; b++) {
+          const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.2, 6), barMat);
+          bar.position.set(wx + b * 0.75, wy, wz + 0.18); scene.add(bar);
+        }
+      });
+
+      // بنرات RAD
+      const bannerMat = new THREE.MeshBasicMaterial({ map: makeRadBannerTex(), side: THREE.DoubleSide });
       const spots = [
-        [-7, 1.2, -radius + 1.05, 0], [0, 1.2, -radius + 1.05, 0], [7, 1.2, -radius + 1.05, 0],
-        [-7, 1.2, radius - 1.05, Math.PI], [0, 1.2, radius - 1.05, Math.PI], [7, 1.2, radius - 1.05, Math.PI],
-        [-radius + 1.05, 1.2, -5, Math.PI / 2], [-radius + 1.05, 1.2, 5, Math.PI / 2],
-        [radius - 1.05, 1.2, -5, -Math.PI / 2], [radius - 1.05, 1.2, 5, -Math.PI / 2],
+        [-6, 1.2, -radius + 1.05, 0], [6, 1.2, -radius + 1.05, 0],
+        [-6, 1.2, radius - 1.05, Math.PI], [6, 1.2, radius - 1.05, Math.PI],
+        [-radius + 1.05, 1.2, -6, Math.PI / 2], [-radius + 1.05, 1.2, 6, Math.PI / 2],
+        [radius - 1.05, 1.2, -6, -Math.PI / 2], [radius - 1.05, 1.2, 6, -Math.PI / 2],
       ];
       spots.forEach(([bx, by, bz, ry], idx) => {
-        const b = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 4.6), bannerMat);
-        b.position.set(bx, by, bz);
-        b.rotation.y = ry;
-        b.userData.phase = idx * 0.9;
-        scene.add(b);
-        banners.push(b);
+        const bn = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 4.6), bannerMat);
+        bn.position.set(bx, by, bz); bn.rotation.y = ry; bn.userData.phase = idx * 0.9;
+        scene.add(bn); banners.push(bn);
       });
+
+      // تمثالان عملاقان لخفاش موزّعان بالتساوي على الجدران الأربعة (قطرياً)
+      const bat1 = createBatStatue(); bat1.position.set(-radius, 8.2, -radius); bat1.rotation.y = Math.PI / 4; scene.add(bat1);
+      const bat2 = createBatStatue(); bat2.position.set(radius, 8.2, radius); bat2.rotation.y = (-3 * Math.PI) / 4; scene.add(bat2);
     }
 
-    // جزيئات تطاير
-    const PART_COUNT = 220;
-    const partPos = new Float32Array(PART_COUNT * 3);
-    const partVel = new Float32Array(PART_COUNT * 3);
-    for (let i = 0; i < PART_COUNT; i++) {
-      partPos[i * 3] = (Math.random() - 0.5) * 44;
-      partPos[i * 3 + 1] = -20 + Math.random() * 34;
-      partPos[i * 3 + 2] = (Math.random() - 0.5) * 44;
-      partVel[i * 3] = 0.35 + Math.random() * 1.1;
-      partVel[i * 3 + 1] = 0.5 + Math.random() * 1.5;
-      partVel[i * 3 + 2] = (Math.random() - 0.5) * 1.0;
-    }
-    const partGeo = new THREE.BufferGeometry();
-    partGeo.setAttribute("position", new THREE.BufferAttribute(partPos, 3));
-    scene.add(new THREE.Points(partGeo, new THREE.PointsMaterial({ color: 0xfef08a, size: 0.35, transparent: true, opacity: 0.7 })));
-
-    const shockWave = new THREE.Mesh(
-      new THREE.RingGeometry(0.4, 0.95, 24),
-      new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide, transparent: true, opacity: 0 })
-    );
-    shockWave.rotation.x = -Math.PI / 2;
-    scene.add(shockWave);
-    let shockTimer = 0;
-
-    function createMcRig(shirtHex, pantsHex) {
+    function createRig(shirtHex, pantsHex) {
       const root = new THREE.Group();
       const skin = new THREE.MeshStandardMaterial({ color: 0xfcd34d, map: blockTex, roughness: 0.7 });
-      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.68, 0.34), new THREE.MeshStandardMaterial({ color: shirtHex, map: blockTex, roughness: 0.65 }));
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.68, 0.34), new THREE.MeshStandardMaterial({ color: shirtHex, map: blockTex }));
       torso.position.y = 0.84; torso.castShadow = true; root.add(torso);
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), skin);
       head.position.y = 1.46; head.castShadow = true; root.add(head);
-      const pants = new THREE.MeshStandardMaterial({ color: pantsHex, map: blockTex, roughness: 0.75 });
+      const pants = new THREE.MeshStandardMaterial({ color: pantsHex, map: blockTex });
       const armL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.64, 0.26), skin); armL.position.set(-0.45, 0.84, 0); root.add(armL);
       const armR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.64, 0.26), skin); armR.position.set(0.45, 0.84, 0); root.add(armR);
       const legL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.5, 0.3), pants); legL.position.set(-0.17, 0.25, 0); root.add(legL);
       const legR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.5, 0.3), pants); legR.position.set(0.17, 0.25, 0); root.add(legR);
       root.scale.setScalar(0.76);
-      return { root, armL, armR, legL, legR, vx: 0, vy: 0, vz: 0, grounded: false, knockTimer: 0 };
+      return { root, armL, armR, legL, legR, vx: 0, vy: 0, vz: 0, grounded: false, knockTimer: 0, lastPushedByPlayer: 0 };
     }
 
-    const player = createMcRig(0x0ea5e9, 0x0f172a);
-    scene.add(player.root);
+    const player = createRig(0x0ea5e9, 0x0f172a); scene.add(player.root);
     const bots = [
-      createMcRig(0xf43f5e, 0x334155),
-      createMcRig(0x10b981, 0x1e293b),
-      createMcRig(0xf59e0b, 0x27272a),
-      createMcRig(0xa855f7, 0x1e293b),
+      createRig(0xf43f5e, 0x334155),
+      createRig(0x10b981, 0x1e293b),
+      createRig(0xf59e0b, 0x27272a),
+      createRig(0xa855f7, 0x1e293b),
     ];
     bots.forEach(b => scene.add(b.root));
     buildCitadel();
 
+    // تحكم
     let joyX = 0, joyZ = 0, joyActive = false, joyId = null;
     const joyZone = document.getElementById("joy-zone"), joyKnob = document.getElementById("joy-knob"), maxR = 42;
     joyZone.addEventListener("pointerdown", e => { joyActive = true; joyId = e.pointerId; joyZone.setPointerCapture(joyId); updateJoy(e); });
@@ -358,39 +375,45 @@
       if (player.grounded) { player.vy = 9.6; player.grounded = false; }
     });
 
-    let pushCd = 0, camShake = 0;
+    let pushCd = 0;
     const btnPush = document.getElementById("btn-push");
     btnPush.addEventListener("pointerdown", () => {
       if (pushCd > 0) return;
-      pushCd = 1.25; btnPush.classList.add("cooldown"); player.armR.rotation.x = -1.45;
-      shockWave.position.set(player.root.position.x, player.root.position.y + 0.35, player.root.position.z);
-      shockWave.scale.setScalar(1); shockWave.material.opacity = 0.75; shockTimer = 0.28; camShake = 0.2;
-
-      const forward = new THREE.Vector3(Math.sin(player.root.rotation.y), 0, Math.cos(player.root.rotation.y));
+      pushCd = 1.4; btnPush.classList.add("cooldown"); player.armR.rotation.x = -1.2;
+      const fx = Math.sin(player.root.rotation.y), fz = Math.cos(player.root.rotation.y);
       bots.forEach(b => {
         const dx = b.root.position.x - player.root.position.x;
         const dy = Math.abs(b.root.position.y - player.root.position.y);
         const dz = b.root.position.z - player.root.position.z;
         const dist = Math.hypot(dx, dz);
-        if (dy < 2.6 && dist < 3.6) {
-          const nx = dist > 0.01 ? dx / dist : forward.x;
-          const nz = dist > 0.01 ? dz / dist : forward.z;
-          b.vx = nx * 15.5; b.vz = nz * 15.5; b.vy = 4.9; b.grounded = false; b.knockTimer = 0.45;
+        if (dy < 2.2 && dist < 3.0) {
+          const nx = dist > 0.01 ? dx / dist : fx, nz = dist > 0.01 ? dz / dist : fz;
+          // دف خفيف جداً مثل البداية
+          b.vx += nx * 8.2; b.vz += nz * 8.2; b.vy = Math.max(b.vy, 2.2);
+          b.knockTimer = 0.22; b.lastPushedByPlayer = performance.now();
         }
       });
     });
 
-    let score = 0, gameOver = false;
-    const scoreEl = document.getElementById("score"), floorEl = document.getElementById("floor");
-    const timerEl = document.getElementById("timer"), targetNameEl = document.getElementById("target-name");
-    const targetSwatchEl = document.getElementById("target-swatch"), overlay = document.getElementById("overlay");
+    // إحصائيات محفوظة محلياً
+    const statsKey = "rad_color_block_stats_v1";
+    const saved = JSON.parse(localStorage.getItem(statsKey) || '{"plays":0,"wins":0}');
+    const playsEl = document.getElementById("plays"), winsEl = document.getElementById("wins");
+    const scoreEl = document.getElementById("score"), scoreBox = document.getElementById("score-box");
+    const aliveEl = document.getElementById("alive"), pushedOutEl = document.getElementById("pushed-out");
+    const pingEl = document.getElementById("ping"), nameEl = document.getElementById("center-name");
+    const swatchEl = document.getElementById("center-swatch"), timerEl = document.getElementById("center-timer");
+    const overlay = document.getElementById("overlay");
 
-    function getFloorIndex(y) {
-      if (y > -3.7) return 0;
-      if (y > -11.2) return 1;
-      return 2;
+    let score = 0, pushedOut = 0, gameOver = false, countedWin = false;
+
+    function triggerGlint() {
+      scoreBox.classList.remove("glint");
+      void scoreBox.offsetWidth;
+      scoreBox.classList.add("glint");
     }
 
+    function getFloorIndex(y) { return y > -3.7 ? 0 : (y > -11.2 ? 1 : 2); }
     function setFloorTarget(fIdx) {
       floorState[fIdx].target = COLORS[Math.floor(Math.random() * COLORS.length)];
       floorState[fIdx].timer = Math.max(2.3, 4.2 - score * 0.08);
@@ -398,17 +421,28 @@
     }
 
     function resetGame() {
-      score = 0; gameOver = false; scoreEl.textContent = "0"; overlay.classList.remove("show");
+      score = 0; pushedOut = 0; gameOver = false; countedWin = false;
+      scoreEl.textContent = "0"; pushedOutEl.textContent = "0"; overlay.classList.remove("show");
+      saved.plays += 1; localStorage.setItem(statsKey, JSON.stringify(saved));
+      playsEl.textContent = String(saved.plays); winsEl.textContent = String(saved.wins);
+
       player.root.position.set(0, 2.2, 0); player.vx = player.vy = player.vz = 0; player.knockTimer = 0;
       bots.forEach((b, i) => {
         const ang = (i / bots.length) * Math.PI * 2;
         b.root.position.set(Math.cos(ang) * 2.4, 2.2, Math.sin(ang) * 2.4);
-        b.vx = b.vy = b.vz = 0; b.knockTimer = 0;
+        b.vx = b.vy = b.vz = 0; b.knockTimer = 0; b.lastPushedByPlayer = 0;
       });
       buildAllFloors();
       for (let f = 0; f < 3; f++) { setFloorTarget(f); floorState[f].phase = f === 0 ? "wait" : "idle"; }
     }
     document.getElementById("restart").addEventListener("click", resetGame);
+
+    setInterval(() => {
+      const t0 = performance.now();
+      fetch(location.href, { method: "HEAD", cache: "no-store" })
+        .then(() => { pingEl.textContent = String(Math.max(5, Math.round(performance.now() - t0))); })
+        .catch(() => { pingEl.textContent = "--"; });
+    }, 5000);
 
     function stepEntity(ent, dt, isPlayer) {
       if (ent.knockTimer > 0) ent.knockTimer = Math.max(0, ent.knockTimer - dt);
@@ -434,7 +468,7 @@
           ent.vx = THREE.MathUtils.lerp(ent.vx, (dx / len) * 3.5, 0.08);
           ent.vz = THREE.MathUtils.lerp(ent.vz, (dz / len) * 3.5, 0.08);
         }
-        ent.vx *= 0.95; ent.vz *= 0.95;
+        ent.vx *= 0.94; ent.vz *= 0.94;
       }
 
       ent.vy -= 22 * dt;
@@ -465,31 +499,30 @@
     function animate(now) {
       requestAnimationFrame(animate);
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
-
-      moonGroup.rotation.z = Math.sin(now * 0.0012) * 0.05;
-      moonBanner.rotation.z = Math.sin(now * 0.004) * 0.08;
       banners.forEach(bn => { bn.rotation.z = Math.sin(now * 0.005 + bn.userData.phase) * 0.05; });
-
-      const pArr = partGeo.attributes.position.array;
-      for (let i = 0; i < PART_COUNT; i++) {
-        pArr[i * 3] += partVel[i * 3] * dt; pArr[i * 3 + 1] += partVel[i * 3 + 1] * dt; pArr[i * 3 + 2] += partVel[i * 3 + 2] * dt;
-        if (pArr[i * 3 + 1] > 15) { pArr[i * 3] = (Math.random() - 0.5) * 44; pArr[i * 3 + 1] = -21; pArr[i * 3 + 2] = (Math.random() - 0.5) * 44; }
-      }
-      partGeo.attributes.position.needsUpdate = true;
-
-      if (shockTimer > 0) { shockTimer = Math.max(0, shockTimer - dt); shockWave.scale.addScalar(dt * 12); shockWave.material.opacity = (shockTimer / 0.28) * 0.75; }
       if (pushCd > 0) { pushCd = Math.max(0, pushCd - dt); if (pushCd === 0) btnPush.classList.remove("cooldown"); }
 
       if (!gameOver) {
         stepEntity(player, dt, true);
+        let aliveBots = 0;
         bots.forEach(b => {
+          if (b.root.position.y > -24) aliveBots++;
           stepEntity(b, dt, false);
           if (b.root.position.y < -25) {
+            if (b.lastPushedByPlayer && now - b.lastPushedByPlayer < 4500) {
+              pushedOut += 1; pushedOutEl.textContent = String(pushedOut); b.lastPushedByPlayer = 0;
+            }
             const ang = Math.random() * Math.PI * 2;
             b.root.position.set(Math.cos(ang) * 3, 2.2, Math.sin(ang) * 3);
             b.vx = b.vy = b.vz = 0; b.knockTimer = 0;
           }
         });
+
+        aliveEl.textContent = String(aliveBots + 1);
+        if (aliveBots === 0 && !countedWin) {
+          countedWin = true; saved.wins += 1; localStorage.setItem(statsKey, JSON.stringify(saved));
+          winsEl.textContent = String(saved.wins);
+        }
 
         const counts = [0, 0, 0];
         const pf = getFloorIndex(player.root.position.y);
@@ -507,16 +540,14 @@
             floors[f].forEach(t => { if (t.color.name !== st.target.name) t.falling = true; });
             st.timer = 2.0;
           } else if (st.timer <= 0 && st.phase === "drop") {
-            if (f === 0) { score += 1; scoreEl.textContent = String(score); }
-            buildFloor(f);
-            setFloorTarget(f);
+            if (f === 0) { score += 1; scoreEl.textContent = String(score); triggerGlint(); }
+            buildFloor(f); setFloorTarget(f);
           }
         }
 
         const curSt = floorState[pf];
-        floorEl.textContent = String(pf + 1);
-        targetNameEl.textContent = curSt.target.name;
-        targetSwatchEl.style.background = curSt.target.css;
+        nameEl.textContent = curSt.target.name;
+        swatchEl.style.background = curSt.target.css;
         timerEl.textContent = curSt.phase === "idle" ? "انتظار 2" : Math.max(0, curSt.timer).toFixed(1) + "s";
 
         if (player.root.position.y < -24) {
@@ -528,9 +559,7 @@
 
       for (let f = 0; f < 3; f++) for (const t of floors[f]) if (t.falling) { t.vy -= 26 * dt; t.mesh.position.y += t.vy * dt; }
 
-      camShake = Math.max(0, camShake - dt * 1.4);
-      const sx = (Math.random() - 0.5) * camShake, sy = (Math.random() - 0.5) * camShake;
-      camera.position.lerp(new THREE.Vector3(player.root.position.x * 0.65 + sx, player.root.position.y + 13.2 + sy, player.root.position.z * 0.65 + 16.5), 0.09);
+      camera.position.lerp(new THREE.Vector3(player.root.position.x * 0.65, player.root.position.y + 13.2, player.root.position.z * 0.65 + 16.5), 0.09);
       camera.lookAt(player.root.position.x * 0.5, player.root.position.y + 0.5, player.root.position.z * 0.5);
       renderer.render(scene, camera);
     }
