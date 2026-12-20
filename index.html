@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Color Block HDR - Rad Citadel</title>
+  <title>Color Block HDR - Dark Rad Citadel</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b1120; font-family: system-ui, -apple-system, sans-serif; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #070b14; font-family: system-ui, -apple-system, sans-serif; }
 
     #hud-corners {
       position: fixed; inset: 10px; z-index: 20; pointer-events: none;
@@ -15,9 +15,9 @@
     .corner-col { display: flex; flex-direction: column; gap: 6px; }
     .corner-col.end { align-items: flex-end; }
     .stat {
-      background: rgba(15, 23, 42, 0.84); color: #f8fafc; padding: 6px 11px; border-radius: 9px;
-      font-weight: 800; font-size: 12px; border: 1px solid rgba(255,255,255,0.22);
-      backdrop-filter: blur(6px); box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+      background: rgba(9, 13, 24, 0.86); color: #f8fafc; padding: 6px 11px; border-radius: 9px;
+      font-weight: 800; font-size: 12px; border: 1px solid rgba(255,255,255,0.2);
+      backdrop-filter: blur(6px); box-shadow: 0 3px 10px rgba(0,0,0,0.55);
     }
     .stat.glint {
       animation: glintPop 0.55s ease;
@@ -31,8 +31,8 @@
     }
 
     #push-lvl-box {
-      background: rgba(15, 23, 42, 0.88); color: #f8fafc; padding: 6px 10px; border-radius: 9px;
-      font-weight: 800; font-size: 11px; border: 1px solid rgba(250, 204, 41, 0.5); width: 152px;
+      background: rgba(9, 13, 24, 0.9); color: #f8fafc; padding: 6px 10px; border-radius: 9px;
+      font-weight: 800; font-size: 11px; border: 1px solid rgba(250, 204, 21, 0.5); width: 152px;
     }
     #push-bar-bg {
       width: 100%; height: 6px; background: rgba(255,255,255,0.16); border-radius: 99px; overflow: hidden; margin-top: 4px;
@@ -43,18 +43,18 @@
 
     #dragon-alert {
       position: fixed; top: 108px; left: 50%; transform: translateX(-50%); z-index: 22;
-      pointer-events: none; display: none; background: rgba(127, 29, 29, 0.92); color: #fef08a;
+      pointer-events: none; display: none; background: rgba(127, 29, 29, 0.94); color: #fef08a;
       padding: 5px 14px; border-radius: 999px; font-weight: 900; font-size: 12px;
-      border: 1px solid #facc15; box-shadow: 0 0 16px rgba(239, 68, 68, 0.7);
+      border: 1px solid #facc15; box-shadow: 0 0 16px rgba(239, 68, 68, 0.75);
     }
     #dragon-alert.show { display: block; }
 
     #center-color {
       position: fixed; top: 54px; left: 50%; transform: translateX(-50%); z-index: 21;
       pointer-events: none; display: flex; align-items: center; gap: 10px;
-      background: rgba(15, 23, 42, 0.86); color: #fff; padding: 8px 18px; border-radius: 14px;
+      background: rgba(9, 13, 24, 0.88); color: #fff; padding: 8px 18px; border-radius: 14px;
       border: 2px solid rgba(255,255,255,0.3); font-weight: 900; font-size: 15px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
     }
     #center-swatch { width: 22px; height: 22px; border-radius: 5px; border: 2px solid #fff; }
 
@@ -82,7 +82,7 @@
 
     #overlay {
       position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center;
-      background: rgba(15, 23, 42, 0.88); color: #fff; flex-direction: column; gap: 14px;
+      background: rgba(9, 13, 24, 0.9); color: #fff; flex-direction: column; gap: 14px;
     }
     #overlay.show { display: flex; }
     #restart { padding: 12px 28px; border-radius: 10px; border: 2px solid #fff; background: #ef4444; color: #fff; font-size: 17px; font-weight: 900; cursor: pointer; }
@@ -112,7 +112,7 @@
     <span>|</span>
     <span id="center-timer">10.0s</span>
   </div>
-  <div id="dragon-alert">تنين الساحة الأولى يستعد لرمي صخرة!</div>
+  <div id="dragon-alert">تنين الساحة الأولى يرمي صخرة! تفادَها</div>
 
   <div id="joy-zone"><div id="joy-knob"></div></div>
   <div id="actions">
@@ -130,15 +130,15 @@
     import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x16243d, 0.0044);
+    scene.fog = new THREE.FogExp2(0x0b1221, 0.0042);
 
     const skyCanvas = document.createElement("canvas");
     skyCanvas.width = 16; skyCanvas.height = 128;
     const sctx = skyCanvas.getContext("2d");
     const grad = sctx.createLinearGradient(0, 0, 0, 128);
-    grad.addColorStop(0, "#090d16");
-    grad.addColorStop(0.52, "#1d4ed8");
-    grad.addColorStop(1, "#f59e0b");
+    grad.addColorStop(0, "#050811");
+    grad.addColorStop(0.55, "#1e1b4b");
+    grad.addColorStop(1, "#9a3412");
     sctx.fillStyle = grad; sctx.fillRect(0, 0, 16, 128);
     scene.background = new THREE.CanvasTexture(skyCanvas);
 
@@ -149,11 +149,11 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.28;
+    renderer.toneMappingExposure = 1.35;
     document.body.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xe2e8f0, 0x1c1917, 0.95));
-    const sun = new THREE.DirectionalLight(0xffedd5, 2.75);
+    scene.add(new THREE.HemisphereLight(0xcbd5e1, 0x09090b, 0.85));
+    const sun = new THREE.DirectionalLight(0xffedd5, 2.9);
     sun.position.set(28, 48, 24);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -163,8 +163,8 @@
     sun.shadow.bias = -0.0004;
     scene.add(sun);
 
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.85);
-    rimLight.position.set(-24, 22, -26);
+    const rimLight = new THREE.DirectionalLight(0xf97316, 1.05);
+    rimLight.position.set(-24, 18, -26);
     scene.add(rimLight);
 
     function pixelTex(drawFn, size = 64, repX = 1, repY = 1) {
@@ -181,47 +181,48 @@
 
     const blockTex = pixelTex((ctx, s) => {
       ctx.fillStyle = "#d6d3d1"; ctx.fillRect(0, 0, s, s);
-      ctx.fillStyle = "rgba(255,255,255,0.24)"; ctx.fillRect(2, 2, s - 4, 6);
-      ctx.fillStyle = "rgba(0,0,0,0.34)"; ctx.fillRect(0, s - 7, s, 7);
+      ctx.fillStyle = "rgba(255,255,255,0.22)"; ctx.fillRect(2, 2, s - 4, 6);
+      ctx.fillStyle = "rgba(0,0,0,0.38)"; ctx.fillRect(0, s - 7, s, 7);
       for (let i = 0; i < 24; i++) {
         const x = (i * 17) % s, y = (i * 13) % s;
-        ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.09)" : "rgba(0,0,0,0.16)";
+        ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.18)";
         ctx.fillRect(x, y, 4, 4);
       }
-      ctx.strokeStyle = "rgba(15,23,42,0.55)"; ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(9,13,24,0.65)"; ctx.lineWidth = 3;
       ctx.strokeRect(1.5, 1.5, s - 3, s - 3);
     }, 64);
 
     const blockBump = pixelTex((ctx, s) => {
       ctx.fillStyle = "#808080"; ctx.fillRect(0, 0, s, s);
-      ctx.strokeStyle = "#1c1917"; ctx.lineWidth = 4; ctx.strokeRect(2, 2, s - 4, s - 4);
-      ctx.fillStyle = "#c4c4c4"; ctx.fillRect(6, 6, s - 12, 5);
+      ctx.strokeStyle = "#18181b"; ctx.lineWidth = 4; ctx.strokeRect(2, 2, s - 4, s - 4);
+      ctx.fillStyle = "#d4d4d8"; ctx.fillRect(6, 6, s - 12, 5);
     }, 64);
 
-    const stoneTex = pixelTex((ctx, s) => {
-      ctx.fillStyle = "#3f3a36"; ctx.fillRect(0, 0, s, s);
+    // حجر قلعة سوداء مفصّل بتشققات وتباين قوي
+    const darkStoneTex = pixelTex((ctx, s) => {
+      ctx.fillStyle = "#18181b"; ctx.fillRect(0, 0, s, s);
       const rows = 4, h = s / rows;
       for (let r = 0; r < rows; r++) {
         const y = r * h, off = (r % 2) * (s / 4);
         for (let c = -1; c < 3; c++) {
           const x = c * (s / 2) + off;
-          ctx.fillStyle = ((r + c) % 2 === 0) ? "#736c64" : "#34302d";
+          ctx.fillStyle = ((r + c) % 2 === 0) ? "#27272a" : "#111113";
           ctx.fillRect(x + 1, y + 1, s / 2 - 2, h - 2);
-          ctx.strokeStyle = "rgba(0,0,0,0.55)"; ctx.lineWidth = 1.5;
+          ctx.strokeStyle = "rgba(250,204,21,0.12)"; ctx.lineWidth = 1;
           ctx.strokeRect(x + 1, y + 1, s / 2 - 2, h - 2);
         }
       }
-      ctx.strokeStyle = "#141210"; ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#09090b"; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.moveTo(s * 0.25, s * 0.15); ctx.lineTo(s * 0.32, s * 0.58); ctx.lineTo(s * 0.2, s * 0.85); ctx.stroke();
     }, 64, 10, 5);
 
     const woodGateTex = pixelTex((ctx, s) => {
-      ctx.fillStyle = "#4a2c18"; ctx.fillRect(0, 0, s, s);
+      ctx.fillStyle = "#3b2010"; ctx.fillRect(0, 0, s, s);
       for (let i = 0; i < 8; i++) {
-        ctx.fillStyle = i % 2 === 0 ? "#6b4124" : "#361e0f";
+        ctx.fillStyle = i % 2 === 0 ? "#573219" : "#261409";
         ctx.fillRect(i * (s / 8), 0, s / 8 - 1, s);
       }
-      ctx.fillStyle = "#1c1917";
+      ctx.fillStyle = "#09090b";
       ctx.fillRect(0, s * 0.22, s, 7);
       ctx.fillRect(0, s * 0.76, s, 7);
     }, 64, 1, 1);
@@ -231,13 +232,13 @@
       c.width = 128; c.height = 256;
       const ctx = c.getContext("2d");
       ctx.imageSmoothingEnabled = false;
-      ctx.fillStyle = "#991b1b"; ctx.fillRect(0, 0, 128, 256);
-      ctx.fillStyle = "#7f1d1d"; ctx.fillRect(0, 0, 16, 256); ctx.fillRect(112, 0, 16, 256);
+      ctx.fillStyle = "#7f1d1d"; ctx.fillRect(0, 0, 128, 256);
+      ctx.fillStyle = "#450a0a"; ctx.fillRect(0, 0, 16, 256); ctx.fillRect(112, 0, 16, 256);
       ctx.fillStyle = "#facc15"; ctx.fillRect(0, 0, 128, 18);
       ctx.fillStyle = "#fef9c3"; ctx.font = "900 44px monospace";
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText("RAD", 64, 118);
-      ctx.fillStyle = "#38bdf8";
+      ctx.fillStyle = "#f59e0b";
       for (let i = 0; i < 4; i++) {
         ctx.beginPath();
         ctx.moveTo(i * 32, 256); ctx.lineTo(i * 32 + 16, 224); ctx.lineTo((i + 1) * 32, 256);
@@ -250,15 +251,13 @@
 
     function createBatStatue() {
       const g = new THREE.Group();
-      const stoneMat = new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.75, metalness: 0.35 });
-      const eyeMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xeab308, emissiveIntensity: 1.7 });
+      const stoneMat = new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.7, metalness: 0.45 });
+      const eyeMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xef4444, emissiveIntensity: 1.9 });
 
       const base = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.6, 3.8), stoneMat);
       base.position.y = 0.8; base.castShadow = true; g.add(base);
-
       const body = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 0.68, 3.6, 8), stoneMat);
       body.position.y = 3.2; body.castShadow = true; g.add(body);
-
       const head = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.45, 1.55), stoneMat);
       head.position.y = 5.5; head.castShadow = true; g.add(head);
 
@@ -280,14 +279,14 @@
       const wingR = new THREE.Mesh(wingGeo, stoneMat); wingR.position.set(0.65, 3.6, -0.18); wingR.castShadow = true;
       const wingL = new THREE.Mesh(wingGeo, stoneMat); wingL.scale.x = -1; wingL.position.set(-0.65, 3.6, -0.18); wingL.castShadow = true;
       g.add(wingL, wingR);
-      g.scale.setScalar(1.3);
+      g.scale.setScalar(1.32);
       return g;
     }
 
     function createDragon() {
       const g = new THREE.Group();
-      const scaleMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.5, metalness: 0.3 });
-      const hornMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x92400e, emissiveIntensity: 0.5 });
+      const scaleMat = new THREE.MeshStandardMaterial({ color: 0x450a0a, roughness: 0.45, metalness: 0.35 });
+      const hornMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xd97706, emissiveIntensity: 0.8 });
       const body = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.5, 6.2), scaleMat); body.castShadow = true; g.add(body);
       const neck = new THREE.Mesh(new THREE.BoxGeometry(1.8, 3.2, 2.0), scaleMat); neck.position.set(0, 2.0, 2.5); neck.rotation.x = 0.4; g.add(neck);
       const head = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.8, 3.2), scaleMat); head.position.set(0, 3.6, 4.1); g.add(head);
@@ -303,11 +302,6 @@
 
     const BASE_GRID = 14, BASE_TILE = 1.62, GAP = 0.16;
     const FLOOR_Y = [0, -7.5, -15];
-    const FLOOR_CAM = [
-      { height: 14.5, dist: 19.0, lookY: 0.9 },
-      { height: 5.4,  dist: 15.2, lookY: 0.3 },
-      { height: 5.4,  dist: 15.2, lookY: 0.3 },
-    ];
     const COLORS = [
       { name: "أحمر", hex: 0xc93b3b, css: "#ef4444" },
       { name: "أزرق", hex: 0x2d6fd6, css: "#3b82f6" },
@@ -350,8 +344,8 @@
           const mesh = new THREE.Mesh(
             new THREE.BoxGeometry(tile, 0.58, tile),
             new THREE.MeshStandardMaterial({
-              color: color.hex, map: blockTex, bumpMap: blockBump, bumpScale: 0.08,
-              roughness: 0.6, metalness: 0.12
+              color: color.hex, map: blockTex, bumpMap: blockBump, bumpScale: 0.09,
+              roughness: 0.58, metalness: 0.14
             })
           );
           mesh.position.set(c * (tile + GAP) - halfSpan + tile / 2, yBase, r * (tile + GAP) - halfSpan + tile / 2);
@@ -367,11 +361,11 @@
     const banners = [], bats = [];
     const halfSpanBase = (BASE_GRID * (BASE_TILE + GAP)) / 2;
     function buildCitadel() {
-      const wallMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.85, metalness: 0.1 });
-      const towerMat = new THREE.MeshStandardMaterial({ color: 0x3b3531, map: stoneTex, roughness: 0.88 });
-      const vineMat = new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.9 });
+      const wallMat = new THREE.MeshStandardMaterial({ map: darkStoneTex, roughness: 0.85, metalness: 0.25 });
+      const towerMat = new THREE.MeshStandardMaterial({ color: 0x09090b, map: darkStoneTex, roughness: 0.88, metalness: 0.35 });
+      const vineMat = new THREE.MeshStandardMaterial({ color: 0x14532d, roughness: 0.9 });
       const radius = halfSpanBase + 1.6;
-      const wallH = 23.5, wallCenterY = -6.2, span = radius * 2 + 2.6;
+      const wallH = 24.0, wallCenterY = -6.2, span = radius * 2 + 2.6;
 
       const walls = [
         [0, wallCenterY, -radius, span, wallH, 1.9, "x"],
@@ -385,8 +379,8 @@
         scene.add(m);
 
         for (let k = -span / 2 + 2; k <= span / 2 - 2; k += 4.2) {
-          const merlon = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.7, 2.1), towerMat);
-          merlon.position.set(axis === "x" ? k : x, 6.2, axis === "z" ? k : z);
+          const merlon = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.8, 2.1), towerMat);
+          merlon.position.set(axis === "x" ? k : x, 6.4, axis === "z" ? k : z);
           merlon.castShadow = true;
           scene.add(merlon);
         }
@@ -400,10 +394,10 @@
       });
 
       [[-radius, -radius], [radius, -radius], [-radius, radius], [radius, radius]].forEach(([tx, tz]) => {
-        const tower = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.0, 26, 8), towerMat);
+        const tower = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 3.2, 27, 8), towerMat);
         tower.position.set(tx, -4.5, tz); tower.castShadow = true; scene.add(tower);
-        const roof = new THREE.Mesh(new THREE.ConeGeometry(3.4, 4.2, 8), new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.7 }));
-        roof.position.set(tx, 10.5, tz); scene.add(roof);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(3.5, 4.4, 8), new THREE.MeshStandardMaterial({ color: 0x450a0a, roughness: 0.7 }));
+        roof.position.set(tx, 11.2, tz); scene.add(roof);
       });
 
       const gate = new THREE.Mesh(
@@ -413,9 +407,9 @@
       gate.position.set(0, 3.3, -radius + 1.2);
       scene.add(gate);
 
-      const barMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.82, roughness: 0.28 });
+      const barMat = new THREE.MeshStandardMaterial({ color: 0x09090b, metalness: 0.88, roughness: 0.25 });
       [[-10.5, 2.2, -radius + 1.15], [10.5, 2.2, -radius + 1.15], [-7.5, 2.2, radius - 1.15], [7.5, 2.2, radius - 1.15]].forEach(([wx, wy, wz]) => {
-        const winBg = new THREE.Mesh(new THREE.BoxGeometry(2.8, 3.4, 0.3), new THREE.MeshBasicMaterial({ color: 0x090d16 }));
+        const winBg = new THREE.Mesh(new THREE.BoxGeometry(2.8, 3.4, 0.3), new THREE.MeshBasicMaterial({ color: 0x030712 }));
         winBg.position.set(wx, wy, wz); scene.add(winBg);
         for (let b = -1; b <= 1; b++) {
           const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 3.4, 6), barMat);
@@ -466,11 +460,13 @@
     bots.forEach(b => scene.add(b.root));
 
     const dragon = createDragon();
-    dragon.position.set(0, 12.5, -24);
+    dragon.position.set(0, 12.5, -22);
     scene.add(dragon);
     const boulders = [];
     const boulderGeo = new THREE.DodecahedronGeometry(1.15, 0);
-    const boulderMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.9, bumpMap: blockBump, bumpScale: 0.14 });
+    const boulderMat = new THREE.MeshStandardMaterial({ color: 0x3f3f46, emissive: 0x7f1d1d, emissiveIntensity: 0.45, roughness: 0.9, bumpMap: blockBump, bumpScale: 0.14 });
+    const markerGeo = new THREE.RingGeometry(0.8, 1.5, 20);
+    const markerMat = new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide, transparent: true, opacity: 0.72 });
 
     buildCitadel();
 
@@ -495,7 +491,7 @@
       if (player.grounded) { player.vy = 7.6; player.grounded = false; }
     });
 
-    const statsKey = "rad_color_block_stats_v3";
+    const statsKey = "rad_color_block_stats_v4";
     const saved = JSON.parse(localStorage.getItem(statsKey) || '{"plays":0,"wins":0,"pushLevel":1,"pushXp":0}');
     const playsEl = document.getElementById("plays"), winsEl = document.getElementById("wins");
     const pushLvlEl = document.getElementById("push-lvl"), pushBarEl = document.getElementById("push-bar-fill");
@@ -542,7 +538,7 @@
     });
 
     let score = 0, pushedOut = 0, gameOver = false, countedWin = false;
-    let camFloorY = 0, lastPlayerFloor = 0, dragonTimer = 6.5;
+    let camFloorY = 0, lastPlayerFloor = 0, dragonTimer = 5.5;
 
     function triggerGlint() {
       scoreBox.classList.remove("glint");
@@ -559,9 +555,9 @@
 
     function resetGame() {
       score = 0; pushedOut = 0; gameOver = false; countedWin = false;
-      camFloorY = 0; lastPlayerFloor = 0; dragonTimer = 6.0;
+      camFloorY = 0; lastPlayerFloor = 0; dragonTimer = 5.0;
       floorRounds[0] = floorRounds[1] = floorRounds[2] = 0;
-      boulders.forEach(b => scene.remove(b.mesh)); boulders.length = 0;
+      boulders.forEach(b => { scene.remove(b.mesh); scene.remove(b.marker); }); boulders.length = 0;
 
       scoreEl.textContent = "0"; pushedOutEl.textContent = "0"; overlay.classList.remove("show");
       saved.plays += 1; localStorage.setItem(statsKey, JSON.stringify(saved));
@@ -680,45 +676,62 @@
         counts[pf]++;
         bots.forEach(b => counts[getFloorIndex(b.root.position.y)]++);
 
+        // تنين الساحة الأولى فقط + رمي صخرة تنفجر على الأرض ولا تخترقها
         dragon.visible = (pf === 0);
         dragonAlert.classList.toggle("show", pf === 0 && dragonTimer < 1.8);
         if (pf === 0) {
-          dragon.position.x = Math.sin(now * 0.0012) * 14;
-          dragon.position.y = 11.2 + Math.cos(now * 0.0022) * 1.4;
+          dragon.position.x = Math.sin(now * 0.0012) * 13;
+          dragon.position.y = 10.2 + Math.cos(now * 0.0022) * 1.2;
           dragon.lookAt(player.root.position.x, 1.0, player.root.position.z);
           dragon.userData.wingL.rotation.z = 0.25 + Math.sin(now * 0.012) * 0.45;
           dragon.userData.wingR.rotation.z = -0.25 - Math.sin(now * 0.012) * 0.45;
 
           dragonTimer -= dt;
           if (dragonTimer <= 0) {
-            dragonTimer = 6.2;
+            dragonTimer = 5.5;
             const mesh = new THREE.Mesh(boulderGeo, boulderMat);
-            mesh.position.copy(dragon.position); mesh.castShadow = true;
-            const dx = player.root.position.x - mesh.position.x;
-            const dz = player.root.position.z - mesh.position.z;
-            const dist = Math.hypot(dx, dz) || 1;
-            const speed = 11.8;
-            scene.add(mesh);
-            boulders.push({ mesh, vx: (dx / dist) * speed, vy: 1.8, vz: (dz / dist) * speed, life: 4.5 });
+            mesh.position.set(dragon.position.x, dragon.position.y - 1.2, dragon.position.z);
+            mesh.castShadow = true;
+
+            const marker = new THREE.Mesh(markerGeo, markerMat);
+            marker.rotation.x = -Math.PI / 2;
+            marker.position.set(player.root.position.x, FLOOR_Y[0] + 0.36, player.root.position.z);
+            scene.add(mesh, marker);
+
+            const flightTime = 1.65;
+            const vx = (marker.position.x - mesh.position.x) / flightTime;
+            const vz = (marker.position.z - mesh.position.z) / flightTime;
+            const gGrav = 22;
+            const vy = (FLOOR_Y[0] + 0.8 - mesh.position.y + 0.5 * gGrav * flightTime * flightTime) / flightTime;
+            boulders.push({ mesh, marker, vx, vy, vz, gGrav, life: 4.0 });
           }
         }
 
         for (let i = boulders.length - 1; i >= 0; i--) {
           const bd = boulders[i];
           bd.life -= dt;
-          bd.vy -= 14 * dt;
+          bd.vy -= bd.gGrav * dt;
           bd.mesh.position.x += bd.vx * dt; bd.mesh.position.y += bd.vy * dt; bd.mesh.position.z += bd.vz * dt;
-          bd.mesh.rotation.x += 6 * dt; bd.mesh.rotation.z += 5 * dt;
+          bd.mesh.rotation.x += 7 * dt; bd.mesh.rotation.z += 6 * dt;
 
-          if (bd.mesh.position.distanceTo(player.root.position) < 1.6) {
+          if (bd.mesh.position.distanceTo(player.root.position) < 1.85) {
             const dx = player.root.position.x - bd.mesh.position.x;
             const dz = player.root.position.z - bd.mesh.position.z;
             const len = Math.hypot(dx, dz) || 1;
-            player.vx = (dx / len) * 9.8; player.vz = (dz / len) * 9.8; player.vy = 4.4;
-            player.knockTimer = 0.35;
-            scene.remove(bd.mesh); boulders.splice(i, 1); continue;
+            player.vx = (dx / len) * 10.5; player.vz = (dz / len) * 10.5; player.vy = 4.5;
+            player.knockTimer = 0.4;
           }
-          if (bd.life <= 0 || bd.mesh.position.y < -22) { scene.remove(bd.mesh); boulders.splice(i, 1); }
+
+          // اصطدام بالبلاط الأرضي للساحة الأولى -> تكسير البلوكات القريبة وإزالة الصخرة
+          if (bd.mesh.position.y <= FLOOR_Y[0] + 0.85 || bd.life <= 0) {
+            floors[0].forEach(t => {
+              if (!t.falling && Math.hypot(t.mesh.position.x - bd.mesh.position.x, t.mesh.position.z - bd.mesh.position.z) < 2.1) {
+                t.falling = true;
+              }
+            });
+            scene.remove(bd.mesh, bd.marker);
+            boulders.splice(i, 1);
+          }
         }
 
         for (let f = 0; f < 3; f++) {
@@ -752,18 +765,18 @@
 
       for (let f = 0; f < 3; f++) for (const t of floors[f]) if (t.falling) { t.vy -= 26 * dt; t.mesh.position.y += t.vy * dt; }
 
-      // كاميرا منفصلة لكل طابق لتبقى تحت السقف العلوي وعلى منظور الساحة الحالية فقط
+      // كاميرا داخلية محصورة للطابق الحالي (تمنع حجب السقف العلوي أو اختراق الجدران)
       const activeFloorIdx = getFloorIndex(player.root.position.y);
       const targetFloorY = FLOOR_Y[activeFloorIdx];
-      const camCfg = FLOOR_CAM[activeFloorIdx];
-      camFloorY = THREE.MathUtils.lerp(camFloorY, targetFloorY, 0.16);
-      const desiredCam = new THREE.Vector3(
-        player.root.position.x * 0.48,
-        camFloorY + camCfg.height,
-        player.root.position.z * 0.48 + camCfg.dist
-      );
-      camera.position.lerp(desiredCam, 0.16);
-      camera.lookAt(player.root.position.x * 0.42, camFloorY + camCfg.lookY, player.root.position.z * 0.42);
+      camFloorY = THREE.MathUtils.lerp(camFloorY, targetFloorY, 0.22);
+      const camHeight = activeFloorIdx === 0 ? 13.8 : 6.1;
+      const camDist = activeFloorIdx === 0 ? 16.5 : 10.2;
+      const maxXZ = halfSpanBase - 1.5;
+      const cx = THREE.MathUtils.clamp(player.root.position.x * 0.45, -maxXZ, maxXZ);
+      const cz = THREE.MathUtils.clamp(player.root.position.z * 0.45 + camDist * 0.55, -maxXZ, maxXZ);
+
+      camera.position.lerp(new THREE.Vector3(cx, camFloorY + camHeight, cz), 0.18);
+      camera.lookAt(player.root.position.x * 0.35, camFloorY + 0.4, player.root.position.z * 0.35);
       renderer.render(scene, camera);
     }
     requestAnimationFrame(animate);
