@@ -164,7 +164,7 @@
   </div>
 
   <div id="menu-panel">
-    <button class="menu-item" id="menu-audio">موسيقى Lilith: تشغيل</button>
+    <button class="menu-item" id="menu-audio">موسيقى Lilith (اللوبي): تشغيل</button>
     <button class="menu-item" id="menu-info">معلوماتك وإحصائياتك</button>
     <button class="menu-item danger" id="menu-surrender" style="display:none;">استسلام</button>
     <button class="menu-item danger" id="menu-exit">خروج للوبي</button>
@@ -272,17 +272,24 @@
     rimLight.position.set(-24, 18, -26);
     scene.add(rimLight);
 
-    // موسيقى Lilith ناعمة ومنخفضة جداً (كوردات + بيانو خفيف)
+    // موسيقى Lilith ناعمة وخفيفة جداً وتعمل في اللوبي فقط
     let audioCtx = null, audioEnabled = true, musicGain = null, musicTimer = null, stepNoteIdx = 0;
+    let mode = "lobby";
     const lilithChords = [
       [196.0, 246.94, 293.66],
       [164.81, 246.94, 329.63],
       [130.81, 196.0, 246.94],
       [146.83, 220.0, 293.66],
     ];
+    function syncLobbyMusicGain() {
+      if (!musicGain || !audioCtx) return;
+      const shouldPlay = audioEnabled && mode === "lobby";
+      musicGain.gain.setTargetAtTime(shouldPlay ? 0.009 : 0.0, audioCtx.currentTime, 0.12);
+    }
     function initLilithAudio() {
       if (audioCtx) {
         if (audioCtx.state === "suspended") audioCtx.resume();
+        syncLobbyMusicGain();
         return;
       }
       const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -290,14 +297,15 @@
       audioCtx = new Ctx();
       const filter = audioCtx.createBiquadFilter();
       filter.type = "lowpass";
-      filter.frequency.value = 520;
+      filter.frequency.value = 440;
       musicGain = audioCtx.createGain();
-      musicGain.gain.value = audioEnabled ? 0.011 : 0;
+      musicGain.gain.value = 0;
       filter.connect(musicGain);
       musicGain.connect(audioCtx.destination);
+      syncLobbyMusicGain();
 
       musicTimer = setInterval(() => {
-        if (!audioEnabled || !audioCtx || audioCtx.state === "suspended") return;
+        if (!audioEnabled || mode !== "lobby" || !audioCtx || audioCtx.state === "suspended") return;
         const now = audioCtx.currentTime;
         const chord = lilithChords[Math.floor(stepNoteIdx / 2) % lilithChords.length];
         const note = chord[stepNoteIdx % chord.length];
@@ -307,33 +315,33 @@
         osc.type = "sine";
         osc.frequency.setValueAtTime(note, now);
         env.gain.setValueAtTime(0.0001, now);
-        env.gain.linearRampToValueAtTime(0.32, now + 0.25);
-        env.gain.exponentialRampToValueAtTime(0.0005, now + 1.75);
+        env.gain.linearRampToValueAtTime(0.28, now + 0.35);
+        env.gain.exponentialRampToValueAtTime(0.0004, now + 2.1);
         osc.connect(env); env.connect(filter);
-        osc.start(now); osc.stop(now + 1.8);
-      }, 880);
+        osc.start(now); osc.stop(now + 2.15);
+      }, 960);
     }
     function playJoinEffectSound() {
-      if (!audioEnabled || !audioCtx) return;
+      if (!audioEnabled || mode !== "lobby" || !audioCtx) return;
       const osc = audioCtx.createOscillator();
       const g = audioCtx.createGain();
       osc.type = "sine";
       osc.frequency.setValueAtTime(320, audioCtx.currentTime);
       osc.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.22);
-      g.gain.setValueAtTime(0.025, audioCtx.currentTime);
+      g.gain.setValueAtTime(0.022, audioCtx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.0005, audioCtx.currentTime + 0.24);
       osc.connect(g); g.connect(audioCtx.destination);
       osc.start(); osc.stop(audioCtx.currentTime + 0.25);
     }
     function playWoodStepSound() {
-      if (!audioEnabled || !audioCtx) return;
+      if (!audioEnabled || mode !== "lobby" || !audioCtx) return;
       const osc = audioCtx.createOscillator();
       const g = audioCtx.createGain();
       osc.type = "triangle";
       const base = 125 + Math.random() * 24;
       osc.frequency.setValueAtTime(base, audioCtx.currentTime);
       osc.frequency.exponentialRampToValueAtTime(64, audioCtx.currentTime + 0.06);
-      g.gain.setValueAtTime(0.028, audioCtx.currentTime);
+      g.gain.setValueAtTime(0.024, audioCtx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.0005, audioCtx.currentTime + 0.07);
       osc.connect(g); g.connect(audioCtx.destination);
       osc.start(); osc.stop(audioCtx.currentTime + 0.075);
@@ -664,7 +672,7 @@
     function buildSpaceLobby() {
       const floor = new THREE.Mesh(
         new THREE.BoxGeometry(30, 1.4, 30),
-        new THREE.MeshStandardMaterial({ map: carvedWoodTex, bumpMap: carvedWoodBump, bumpScale: 0.12, roughness: 0.62, metalness: 0.12 })
+        new THREE.MeshStandardMaterial({ map: carvedWoodTex, bumpMap: carvedWoodBump, bumpScale: 0.14, roughness: 0.62, metalness: 0.12 })
       );
       floor.position.y = -0.7; floor.receiveShadow = true; lobbyGroup.add(floor);
 
@@ -680,7 +688,6 @@
       );
       pondSign.position.set(0, 1.4, 13.8); lobbyGroup.add(pondSign);
 
-      // نافورة متدرّجة بماء ناعم وحلقات أمواج أهدأ في القاع
       const darkBasin = new THREE.MeshStandardMaterial({ color: 0x1e293b, map: darkStoneTex, roughness: 0.55, metalness: 0.35 });
       const glowRingMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.25, roughness: 0.2 });
       const waterMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0369a1, emissiveIntensity: 0.55, roughness: 0.08, transparent: true, opacity: 0.65 });
@@ -749,9 +756,8 @@
         lobbyGroup.add(lf); fallingLeaves.push(lf);
       }
 
-      // مسرح خشبي واقعي بسجادة حمراء ونار ماين كرافت
       const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.24 });
-      const stageWoodMat = new THREE.MeshStandardMaterial({ map: carvedWoodTex, bumpMap: carvedWoodBump, bumpScale: 0.18, roughness: 0.68, metalness: 0.08 });
+      const stageWoodMat = new THREE.MeshStandardMaterial({ map: carvedWoodTex, bumpMap: carvedWoodBump, bumpScale: 0.2, roughness: 0.66, metalness: 0.1 });
       const stageBase = new THREE.Mesh(new THREE.BoxGeometry(13.4, 1.35, 5.8), stageWoodMat);
       stageBase.position.set(0, 0.675, -9.5); stageBase.castShadow = true; stageBase.receiveShadow = true; lobbyGroup.add(stageBase);
 
@@ -780,7 +786,6 @@
 
       lobbyColliders.push({ type: "box", minX: -6.9, maxX: 6.9, minZ: -12.6, maxZ: -6.2 });
 
-      // #1 في المنتصف بحجم أضخم + هالة بدلة X متوهّجة، و#2 و#3 على الجوانب
       const podiumOrder = [
         { x: -3.8, z: -9.5, color: 0x38bdf8, label: "#2", scale: 1.05 },
         { x: 0.0, z: -9.15, color: 0xfacc15, label: "#1", scale: 1.58 },
@@ -1038,8 +1043,8 @@
     menuAudio.addEventListener("click", () => {
       initLilithAudio();
       audioEnabled = !audioEnabled;
-      if (musicGain) musicGain.gain.value = audioEnabled ? 0.011 : 0;
-      menuAudio.textContent = audioEnabled ? "موسيقى Lilith: تشغيل" : "موسيقى Lilith: مكتومة";
+      syncLobbyMusicGain();
+      menuAudio.textContent = audioEnabled ? "موسيقى Lilith (اللوبي): تشغيل" : "موسيقى Lilith (اللوبي): مكتومة";
     });
     document.getElementById("menu-info").addEventListener("click", () => {
       menuPanel.classList.remove("open");
@@ -1086,7 +1091,6 @@
       });
     });
 
-    let mode = "lobby";
     let lobbyCountdown = 60.0;
     let woodStepTimer = 0;
     let score = 0, gameOver = false, countedWin = false;
@@ -1094,6 +1098,7 @@
 
     function enterLobby() {
       mode = "lobby"; gameOver = false; lobbyCountdown = 60.0;
+      syncLobbyMusicGain();
       skinShowcaseActive = false; showcaseRig.root.visible = false; skinExitBtn.classList.remove("show");
       lobbySecEl.textContent = "60";
       overlay.classList.remove("show"); centerColorEl.classList.remove("show");
@@ -1112,9 +1117,11 @@
 
     function startGame() {
       initLilithAudio();
+      mode = "game";
+      syncLobbyMusicGain();
       skinShowcaseActive = false; showcaseRig.root.visible = false;
       skinBtn.classList.remove("show"); skinExitBtn.classList.remove("show");
-      mode = "game"; score = 0; gameOver = false; countedWin = false;
+      score = 0; gameOver = false; countedWin = false;
       camFloorY = 0; lastPlayerFloor = 0;
       floorRounds[0] = floorRounds[1] = floorRounds[2] = 0;
       scoreEl.textContent = "0";
