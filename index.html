@@ -41,7 +41,7 @@
 
     #menu-panel {
       position: fixed; top: 54px; left: 10px; z-index: 45; display: none;
-      width: 200px; background: rgba(9, 13, 24, 0.96); border: 1px solid rgba(244, 114, 182, 0.55);
+      width: 206px; background: rgba(9, 13, 24, 0.96); border: 1px solid rgba(244, 114, 182, 0.55);
       border-radius: 14px; padding: 8px; flex-direction: column; gap: 6px;
       box-shadow: 0 14px 35px rgba(0,0,0,0.7); backdrop-filter: blur(8px);
     }
@@ -54,7 +54,7 @@
     .menu-item.danger { background: rgba(153, 27, 27, 0.85); border-color: rgba(248, 113, 113, 0.45); }
 
     #lobby-timer {
-      position: fixed; top: 54px; left: 50%; transform: translateX(-50%); z-index: 22;
+      position: fixed; top: 56px; left: 50%; transform: translateX(-50%); z-index: 22;
       pointer-events: none; display: flex; align-items: center; gap: 6px;
       background: rgba(15, 23, 42, 0.92); color: #fde047; padding: 7px 16px; border-radius: 999px;
       border: 2px solid rgba(244, 114, 182, 0.7); font-weight: 900; font-size: 13px;
@@ -62,7 +62,7 @@
     }
 
     #center-color {
-      position: fixed; top: 54px; left: 50%; transform: translateX(-50%); z-index: 21;
+      position: fixed; top: 56px; left: 50%; transform: translateX(-50%); z-index: 21;
       pointer-events: none; display: none; align-items: center; gap: 10px;
       background: rgba(9, 13, 24, 0.9); color: #fff; padding: 7px 16px; border-radius: 999px;
       border: 2px solid rgba(255,255,255,0.3); font-weight: 900; font-size: 14px;
@@ -203,7 +203,7 @@
     localStorage.setItem("rad_player_name", playerName);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x060b18, 0.0028);
+    scene.fog = new THREE.FogExp2(0x060b18, 0.0024);
 
     const skyCanvas = document.createElement("canvas");
     skyCanvas.width = 16; skyCanvas.height = 128;
@@ -215,18 +215,18 @@
     sctx.fillStyle = grad; sctx.fillRect(0, 0, 16, 128);
     scene.background = new THREE.CanvasTexture(skyCanvas);
 
-    const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 450);
+    const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.1, 450);
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setSize(innerWidth, innerHeight);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.42;
+    renderer.toneMappingExposure = 1.44;
     document.body.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xe2e8f0, 0x09090b, 1.1));
-    const sun = new THREE.DirectionalLight(0xffedd5, 3.0);
+    scene.add(new THREE.HemisphereLight(0xe2e8f0, 0x09090b, 1.15));
+    const sun = new THREE.DirectionalLight(0xffedd5, 3.1);
     sun.position.set(28, 48, 24);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -236,7 +236,7 @@
     sun.shadow.bias = -0.0004;
     scene.add(sun);
 
-    const rimLight = new THREE.DirectionalLight(0xf472b6, 1.25);
+    const rimLight = new THREE.DirectionalLight(0xf472b6, 1.3);
     rimLight.position.set(-24, 18, -26);
     scene.add(rimLight);
 
@@ -354,6 +354,14 @@
       }
     }, 128, 8, 8);
 
+    const velvetCarpetTex = pixelTex((ctx, s) => {
+      ctx.fillStyle = "#7f1d1d"; ctx.fillRect(0, 0, s, s);
+      const g = ctx.createLinearGradient(0, 0, s, 0);
+      g.addColorStop(0, "#facc15"); g.addColorStop(0.14, "#991b1b");
+      g.addColorStop(0.86, "#991b1b"); g.addColorStop(1, "#facc15");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, s, s);
+    }, 64, 1, 3);
+
     const woodGateTex = pixelTex((ctx, s) => {
       ctx.fillStyle = "#3b2010"; ctx.fillRect(0, 0, s, s);
       for (let i = 0; i < 8; i++) {
@@ -381,7 +389,7 @@
       const g = ctx.createLinearGradient(0, 0, 512, 220);
       g.addColorStop(0, "#0f172a"); g.addColorStop(1, "#311042");
       ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 220);
-      ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 8; ctx.strokeRect(6, 6, 500, 208);
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 8; ctx.strokeRect(6, 6, 500, 208);
       ctx.fillStyle = "#fde047"; ctx.font = "900 32px sans-serif";
       ctx.textAlign = "center"; ctx.fillText(title, 256, 52);
       ctx.fillStyle = "#f8fafc"; ctx.font = "800 24px sans-serif";
@@ -525,7 +533,7 @@
       const legR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.5, 0.3), pants); legR.position.set(0.17, 0.25, 0); root.add(legR);
       if (label) root.add(makePlayerTagSprite(label));
       root.scale.setScalar(0.76);
-      return { root, armL, armR, legL, legR, vx: 0, vy: 0, vz: 0, grounded: false, knockTimer: 0, lastPushedByPlayer: 0 };
+      return { root, armL, armR, legL, legR, vx: 0, vy: 0, vz: 0, grounded: false, coyoteTimer: 0, jumpBuffer: 0, knockTimer: 0, lastPushedByPlayer: 0 };
     }
 
     function buildSpaceLobby() {
@@ -539,7 +547,7 @@
       pondBorder.position.set(0, 0.12, 11.2); lobbyGroup.add(pondBorder);
       const pond = new THREE.Mesh(new THREE.BoxGeometry(23.8, 0.35, 4.0), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0369a1, emissiveIntensity: 0.5, roughness: 0.12 }));
       pond.position.set(0, 0.2, 11.2); lobbyGroup.add(pond);
-      lobbyColliders.push({ type: "box", minX: -12.5, maxX: 12.5, minZ: 8.6, maxZ: 14.0 });
+      lobbyColliders.push({ type: "box", minX: -12.8, maxX: 12.8, minZ: 8.3, maxZ: 14.2 });
 
       const pondSign = new THREE.Mesh(
         new THREE.PlaneGeometry(11.5, 2.3),
@@ -547,7 +555,7 @@
       );
       pondSign.position.set(0, 1.4, 13.8); lobbyGroup.add(pondSign);
 
-      // نافورة متدرّجة حجرية داكنة مع ماء متوهّج ورذاذ متحرك
+      // نافورة متدرّجة حجرية داكنة مع حلقات ماء مضيئة ورذاذ متحرك
       const darkBasin = new THREE.MeshStandardMaterial({ color: 0x1e293b, map: darkStoneTex, roughness: 0.55, metalness: 0.35 });
       const glowRingMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.4, roughness: 0.2 });
       const outerRim = new THREE.Mesh(new THREE.CylinderGeometry(3.1, 3.35, 0.65, 24), darkBasin);
@@ -570,13 +578,13 @@
         dr.userData = { angle: (i / 24) * Math.PI * 2, phase: Math.random() };
         lobbyGroup.add(dr); fountainDrops.push(dr);
       }
-      lobbyColliders.push({ type: "circle", x: 0, z: 0, r: 3.65 });
+      lobbyColliders.push({ type: "circle", x: 0, z: 0, r: 4.05 });
 
       const benchSpots = [
-        [-5.6, 0, 0, Math.PI / 2, 1.1, 1.9],
-        [5.6, 0, 0, -Math.PI / 2, 1.1, 1.9],
-        [0, 0, -5.4, 0, 1.9, 1.1],
-        [0, 0, 5.4, Math.PI, 1.9, 1.1],
+        [-5.6, 0, 0, Math.PI / 2, 1.45, 2.25],
+        [5.6, 0, 0, -Math.PI / 2, 1.45, 2.25],
+        [0, 0, -5.4, 0, 2.25, 1.45],
+        [0, 0, 5.4, Math.PI, 2.25, 1.45],
       ];
       benchSpots.forEach(([sx, sy, sz, ry, hw, hd]) => {
         const bench = createDetailedBench();
@@ -604,9 +612,30 @@
         lobbyGroup.add(lf); fallingLeaves.push(lf);
       }
 
-      const stage = new THREE.Mesh(new THREE.BoxGeometry(11.5, 1.4, 4.6), new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0x4c1d95, emissiveIntensity: 0.35, metalness: 0.5, roughness: 0.35 }));
-      stage.position.set(0, 0.7, -9.5); lobbyGroup.add(stage);
-      lobbyColliders.push({ type: "box", minX: -6.1, maxX: 6.1, minZ: -12.2, maxZ: -6.9 });
+      // مسرح ملكي بسجادة حمراء وحواف ذهبية وأعمدة إضاءة
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.22 });
+      const stageBase = new THREE.Mesh(new THREE.BoxGeometry(13.0, 1.3, 5.4), new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.65, roughness: 0.35 }));
+      stageBase.position.set(0, 0.65, -9.5); stageBase.castShadow = true; stageBase.receiveShadow = true; lobbyGroup.add(stageBase);
+
+      const stageTrim = new THREE.Mesh(new THREE.BoxGeometry(13.2, 0.16, 5.6), goldMat);
+      stageTrim.position.set(0, 1.32, -9.5); lobbyGroup.add(stageTrim);
+
+      const redCarpet = new THREE.Mesh(
+        new THREE.BoxGeometry(3.2, 0.06, 8.8),
+        new THREE.MeshStandardMaterial({ map: velvetCarpetTex, roughness: 0.92 })
+      );
+      redCarpet.position.set(0, 1.38, -7.8); lobbyGroup.add(redCarpet);
+
+      [-6.2, 6.2].forEach(px => {
+        const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 5.6, 12), goldMat);
+        pillar.position.set(px, 4.1, -11.6); lobbyGroup.add(pillar);
+        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.45, 14, 14), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 2.0 }));
+        orb.position.set(px, 7.1, -11.6); lobbyGroup.add(orb);
+      });
+
+      const step1 = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.45, 1.1), new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.8 }));
+      step1.position.set(0, 0.22, -6.4); lobbyGroup.add(step1);
+      lobbyColliders.push({ type: "box", minX: -6.9, maxX: 6.9, minZ: -12.6, maxZ: -5.8 });
 
       const leaders = JSON.parse(localStorage.getItem("rad_top1_leaders_v1") || '["Z6in","Rad","Nova"]');
       const podiumColors = [0xfacc15, 0x38bdf8, 0xf472b6];
@@ -620,7 +649,7 @@
         new THREE.PlaneGeometry(12.2, 5.0),
         new THREE.MeshBasicMaterial({ map: makeNameSignTex("أكثر أبطال المركز 1", [`1. ${leaders[0] || "Z6in"}`, `2. ${leaders[1] || "Rad"}`, `3. ${leaders[2] || "Nova"}`]) })
       );
-      board.position.set(0, 5.2, -12.0); lobbyGroup.add(board);
+      board.position.set(0, 5.2, -12.2); lobbyGroup.add(board);
 
       const starGeo = new THREE.BufferGeometry();
       const starPos = [];
@@ -641,25 +670,27 @@
     }
 
     function resolveLobbyCollisions(ent) {
-      for (const col of lobbyColliders) {
-        if (col.type === "circle") {
-          const dx = ent.root.position.x - col.x;
-          const dz = ent.root.position.z - col.z;
-          const dist = Math.hypot(dx, dz) || 0.001;
-          if (dist < col.r) {
-            ent.root.position.x = col.x + (dx / dist) * col.r;
-            ent.root.position.z = col.z + (dz / dist) * col.r;
-          }
-        } else if (col.type === "box") {
-          const cx = ent.root.position.x, cz = ent.root.position.z;
-          if (cx > col.minX && cx < col.maxX && cz > col.minZ && cz < col.maxZ) {
-            const dLeft = cx - col.minX, dRight = col.maxX - cx;
-            const dTop = cz - col.minZ, dBot = col.maxZ - cz;
-            const minD = Math.min(dLeft, dRight, dTop, dBot);
-            if (minD === dLeft) ent.root.position.x = col.minX;
-            else if (minD === dRight) ent.root.position.x = col.maxX;
-            else if (minD === dTop) ent.root.position.z = col.minZ;
-            else ent.root.position.z = col.maxZ;
+      for (let pass = 0; pass < 2; pass++) {
+        for (const col of lobbyColliders) {
+          if (col.type === "circle") {
+            const dx = ent.root.position.x - col.x;
+            const dz = ent.root.position.z - col.z;
+            const dist = Math.hypot(dx, dz) || 0.001;
+            if (dist < col.r) {
+              ent.root.position.x = col.x + (dx / dist) * col.r;
+              ent.root.position.z = col.z + (dz / dist) * col.r;
+            }
+          } else if (col.type === "box") {
+            const cx = ent.root.position.x, cz = ent.root.position.z;
+            if (cx > col.minX && cx < col.maxX && cz > col.minZ && cz < col.maxZ) {
+              const dLeft = cx - col.minX, dRight = col.maxX - cx;
+              const dTop = cz - col.minZ, dBot = col.maxZ - cz;
+              const minD = Math.min(dLeft, dRight, dTop, dBot);
+              if (minD === dLeft) ent.root.position.x = col.minX;
+              else if (minD === dRight) ent.root.position.x = col.maxX;
+              else if (minD === dTop) ent.root.position.z = col.minZ;
+              else ent.root.position.z = col.maxZ;
+            }
           }
         }
       }
@@ -756,13 +787,12 @@
     }
     function resetJoy() { joyActive = false; joyId = null; joyX = 0; joyZ = 0; joyKnob.style.transform = "translate(0px, 0px)"; }
 
-    // نطة طبيعية ومضبوطة
     document.getElementById("btn-jump").addEventListener("pointerdown", () => {
       initSpaceAudio();
-      if (player.grounded) { player.vy = 5.6; player.grounded = false; }
+      player.jumpBuffer = 0.14;
     });
 
-    const statsKey = "rad_color_block_stats_v9";
+    const statsKey = "rad_color_block_stats_v10";
     const saved = JSON.parse(localStorage.getItem(statsKey) || '{"plays":0,"wins":0,"totalPushes":0}');
     if (typeof saved.totalPushes !== "number") saved.totalPushes = 0;
 
@@ -784,9 +814,7 @@
       document.getElementById("info-push-bonus").textContent = `+${bonusPct.toFixed(1)}%`;
     }
 
-    document.getElementById("btn-menu").addEventListener("click", () => {
-      menuPanel.classList.toggle("open");
-    });
+    document.getElementById("btn-menu").addEventListener("click", () => menuPanel.classList.toggle("open"));
     menuAudio.addEventListener("click", () => {
       initSpaceAudio();
       audioEnabled = !audioEnabled;
@@ -818,7 +846,6 @@
       localStorage.setItem(statsKey, JSON.stringify(saved));
     }
 
-    // دف مخفّف ويتطلب التصاق قريب + زيادة 0.5% لكل 5 إسقاطات
     let pushCd = 0;
     btnPush.addEventListener("pointerdown", () => {
       if (mode !== "game" || pushCd > 0) return;
@@ -852,7 +879,11 @@
       btnPush.style.display = "none"; menuSurrender.style.display = "none";
       lobbyTimerEl.style.display = "flex"; lobbyBar.style.display = "flex";
       player.root.position.set(-5.8, LOBBY_Y + 0.1, 3.2); player.vx = player.vy = player.vz = 0;
-      bots.forEach((b, i) => { b.root.position.set(5.5 + i * 1.4, LOBBY_Y + 0.1, 3.2); b.vx = b.vy = b.vz = 0; });
+      resolveLobbyCollisions(player);
+      bots.forEach((b, i) => {
+        b.root.position.set(5.5 + i * 1.4, LOBBY_Y + 0.1, 3.2); b.vx = b.vy = b.vz = 0;
+        resolveLobbyCollisions(b);
+      });
       triggerSpawnEffect(player.root.position.x, LOBBY_Y, player.root.position.z);
     }
 
@@ -890,6 +921,17 @@
 
     function stepEntity(ent, dt, isPlayer) {
       if (ent.knockTimer > 0) ent.knockTimer = Math.max(0, ent.knockTimer - dt);
+      if (ent.grounded) ent.coyoteTimer = 0.12;
+      else ent.coyoteTimer = Math.max(0, ent.coyoteTimer - dt);
+      if (ent.jumpBuffer > 0) ent.jumpBuffer = Math.max(0, ent.jumpBuffer - dt);
+
+      if (ent.jumpBuffer > 0 && ent.coyoteTimer > 0) {
+        ent.vy = 6.2;
+        ent.grounded = false;
+        ent.coyoteTimer = 0;
+        ent.jumpBuffer = 0;
+      }
+
       if (mode === "lobby") {
         if (isPlayer) {
           ent.vx = THREE.MathUtils.lerp(ent.vx, joyX * 7.0, 0.25);
@@ -900,7 +942,7 @@
             if (woodStepTimer <= 0) { playWoodStepSound(); woodStepTimer = 0.32; }
           }
         }
-        ent.vy -= 26 * dt;
+        ent.vy -= 24 * dt;
         ent.root.position.x = THREE.MathUtils.clamp(ent.root.position.x + ent.vx * dt, -13.6, 13.6);
         ent.root.position.z = THREE.MathUtils.clamp(ent.root.position.z + ent.vz * dt, -13.6, 13.6);
         resolveLobbyCollisions(ent);
@@ -932,7 +974,7 @@
         }
         ent.vx *= 0.94; ent.vz *= 0.94;
       }
-      ent.vy -= 28 * dt;
+      ent.vy -= 25 * dt;
       const wallLimit = halfSpanBase + 0.45;
       ent.root.position.x = THREE.MathUtils.clamp(ent.root.position.x + ent.vx * dt, -wallLimit, wallLimit);
       ent.root.position.z = THREE.MathUtils.clamp(ent.root.position.z + ent.vz * dt, -wallLimit, wallLimit);
@@ -991,9 +1033,9 @@
           startGame();
         } else {
           stepEntity(player, dt, true);
-          const camTarget = new THREE.Vector3(player.root.position.x, LOBBY_Y + 12.2, player.root.position.z + 14.5);
-          camera.position.lerp(camTarget, 0.14);
-          camera.lookAt(player.root.position.x, LOBBY_Y + 1.4, player.root.position.z - 1.2);
+          const camTarget = new THREE.Vector3(player.root.position.x, LOBBY_Y + 8.6, player.root.position.z + 11.8);
+          camera.position.lerp(camTarget, 0.16);
+          camera.lookAt(player.root.position.x, LOBBY_Y + 1.1, player.root.position.z - 2.0);
         }
       } else if (!gameOver) {
         stepEntity(player, dt, true);
@@ -1045,13 +1087,11 @@
 
         const targetFloorY = FLOOR_Y[pf];
         camFloorY = THREE.MathUtils.lerp(camFloorY, targetFloorY, 0.2);
-        const camHeight = pf === 0 ? 19.8 : 13.5;
-        const camDist = pf === 0 ? 22.0 : 16.5;
-        const maxXZ = halfSpanBase + 1.0;
-        const cx = THREE.MathUtils.clamp(player.root.position.x * 0.55, -maxXZ, maxXZ);
-        const cz = THREE.MathUtils.clamp(player.root.position.z * 0.55 + camDist * 0.72, -maxXZ, maxXZ);
-        camera.position.lerp(new THREE.Vector3(cx, camFloorY + camHeight, cz), 0.16);
-        camera.lookAt(player.root.position.x * 0.45, camFloorY + 0.5, player.root.position.z * 0.45);
+        const camHeight = pf === 0 ? 11.2 : 9.6;
+        const camDist = pf === 0 ? 13.5 : 11.8;
+        const camTarget = new THREE.Vector3(player.root.position.x, camFloorY + camHeight, player.root.position.z + camDist);
+        camera.position.lerp(camTarget, 0.16);
+        camera.lookAt(player.root.position.x, camFloorY + 0.6, player.root.position.z - 1.5);
       }
 
       for (let f = 0; f < 3; f++) for (const t of floors[f]) if (t.falling) { t.vy -= 26 * dt; t.mesh.position.y += t.vy * dt; }
