@@ -9,67 +9,72 @@
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #050811; font-family: system-ui, -apple-system, sans-serif; }
 
-    #hud-corners {
-      position: fixed; inset: 10px; z-index: 20; pointer-events: none;
-      display: flex; justify-content: space-between; align-items: flex-start;
+    #hud-top {
+      position: fixed; top: 10px; left: 10px; right: 10px; z-index: 25;
+      display: flex; justify-content: space-between; align-items: center; pointer-events: none;
     }
-    .corner-col { display: flex; flex-direction: column; gap: 6px; }
-    .corner-col.end { align-items: flex-end; }
-    .stat {
-      background: rgba(9, 13, 24, 0.86); color: #f8fafc; padding: 6px 11px; border-radius: 9px;
-      font-weight: 800; font-size: 12px; border: 1px solid rgba(255,255,255,0.2);
+    .hud-pill {
+      pointer-events: auto;
+      background: rgba(9, 13, 24, 0.88); color: #f8fafc; padding: 7px 12px; border-radius: 10px;
+      font-weight: 800; font-size: 12px; border: 1px solid rgba(255,255,255,0.22);
       backdrop-filter: blur(6px); box-shadow: 0 3px 10px rgba(0,0,0,0.55);
+      white-space: nowrap;
     }
-    .stat.glint {
+    .hud-group { display: flex; gap: 6px; align-items: center; }
+    .hud-pill.glint {
       animation: glintPop 0.55s ease;
       border-color: #fde047;
       box-shadow: 0 0 18px rgba(250, 204, 21, 0.95);
     }
     @keyframes glintPop {
       0% { transform: scale(1); }
-      40% { transform: scale(1.16); color: #fef08a; }
+      40% { transform: scale(1.14); color: #fef08a; }
       100% { transform: scale(1); }
     }
 
-    #push-lvl-box {
-      background: rgba(9, 13, 24, 0.9); color: #f8fafc; padding: 6px 10px; border-radius: 9px;
-      font-weight: 800; font-size: 11px; border: 1px solid rgba(250, 204, 21, 0.5); width: 152px;
-    }
-    #push-bar-bg {
-      width: 100%; height: 6px; background: rgba(255,255,255,0.16); border-radius: 99px; overflow: hidden; margin-top: 4px;
-    }
-    #push-bar-fill {
-      height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #ef4444); transition: width 0.25s ease;
+    #btn-menu {
+      pointer-events: auto; width: 38px; height: 38px; border-radius: 10px;
+      background: rgba(15, 23, 42, 0.92); color: #fff; font-size: 20px; font-weight: 900;
+      border: 1px solid rgba(244, 114, 182, 0.65); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
     }
 
-    #btn-audio {
-      position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 32;
-      padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(244, 114, 182, 0.65);
-      background: rgba(15, 23, 42, 0.9); color: #f8fafc; font-weight: 800; font-size: 12px; cursor: pointer;
+    #menu-panel {
+      position: fixed; top: 54px; left: 10px; z-index: 45; display: none;
+      width: 200px; background: rgba(9, 13, 24, 0.96); border: 1px solid rgba(244, 114, 182, 0.55);
+      border-radius: 14px; padding: 8px; flex-direction: column; gap: 6px;
+      box-shadow: 0 14px 35px rgba(0,0,0,0.7); backdrop-filter: blur(8px);
     }
+    #menu-panel.open { display: flex; }
+    .menu-item {
+      width: 100%; padding: 9px 12px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(30, 41, 59, 0.85); color: #f8fafc; font-weight: 800; font-size: 13px;
+      text-align: right; cursor: pointer;
+    }
+    .menu-item.danger { background: rgba(153, 27, 27, 0.85); border-color: rgba(248, 113, 113, 0.45); }
 
     #lobby-timer {
-      position: fixed; top: 52px; left: 50%; transform: translateX(-50%); z-index: 22;
-      pointer-events: none; display: flex; align-items: center; gap: 8px;
-      background: rgba(15, 23, 42, 0.92); color: #fde047; padding: 8px 18px; border-radius: 14px;
-      border: 2px solid rgba(244, 114, 182, 0.7); font-weight: 900; font-size: 15px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+      position: fixed; top: 54px; left: 50%; transform: translateX(-50%); z-index: 22;
+      pointer-events: none; display: flex; align-items: center; gap: 6px;
+      background: rgba(15, 23, 42, 0.92); color: #fde047; padding: 7px 16px; border-radius: 999px;
+      border: 2px solid rgba(244, 114, 182, 0.7); font-weight: 900; font-size: 13px;
+      white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,0.55);
     }
 
     #center-color {
-      position: fixed; top: 52px; left: 50%; transform: translateX(-50%); z-index: 21;
+      position: fixed; top: 54px; left: 50%; transform: translateX(-50%); z-index: 21;
       pointer-events: none; display: none; align-items: center; gap: 10px;
-      background: rgba(9, 13, 24, 0.88); color: #fff; padding: 8px 18px; border-radius: 14px;
-      border: 2px solid rgba(255,255,255,0.3); font-weight: 900; font-size: 15px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      background: rgba(9, 13, 24, 0.9); color: #fff; padding: 7px 16px; border-radius: 999px;
+      border: 2px solid rgba(255,255,255,0.3); font-weight: 900; font-size: 14px;
+      white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
     }
     #center-color.show { display: flex; }
-    #center-swatch { width: 22px; height: 22px; border-radius: 5px; border: 2px solid #fff; }
+    #center-swatch { width: 18px; height: 18px; border-radius: 5px; border: 2px solid #fff; }
 
     #lobby-bar {
       position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 30;
       display: flex; gap: 10px; align-items: center;
-      background: rgba(9, 13, 24, 0.9); padding: 9px 15px; border-radius: 16px;
+      background: rgba(9, 13, 24, 0.9); padding: 8px 14px; border-radius: 16px;
       border: 1px solid rgba(244, 114, 182, 0.5); box-shadow: 0 10px 30px rgba(0,0,0,0.6);
     }
     #btn-play {
@@ -100,37 +105,45 @@
     #btn-push.cooldown { opacity: 0.5; }
     #btn-jump { width: 92px; height: 92px; background: #16a34a; font-size: 18px; }
 
-    #overlay {
-      position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center;
-      background: rgba(9, 13, 24, 0.9); color: #fff; flex-direction: column; gap: 14px;
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center;
+      background: rgba(5, 8, 17, 0.88); color: #fff; flex-direction: column; gap: 14px; padding: 18px;
     }
-    #overlay.show { display: flex; }
+    .modal-backdrop.show { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 310px; background: #0f172a; border: 1px solid rgba(244, 114, 182, 0.6);
+      border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    }
+    .info-row {
+      display: flex; justify-content: space-between; font-size: 14px; font-weight: 800;
+      padding: 8px 10px; background: rgba(30, 41, 59, 0.75); border-radius: 9px;
+    }
     .over-btns { display: flex; gap: 10px; }
-    #restart { padding: 12px 24px; border-radius: 10px; border: 2px solid #fff; background: #ef4444; color: #fff; font-size: 16px; font-weight: 900; cursor: pointer; }
-    #to-lobby { padding: 12px 20px; border-radius: 10px; border: 2px solid #f472b6; background: #312e81; color: #fff; font-size: 16px; font-weight: 900; cursor: pointer; }
+    #restart { padding: 12px 22px; border-radius: 10px; border: 2px solid #fff; background: #ef4444; color: #fff; font-size: 15px; font-weight: 900; cursor: pointer; }
+    #to-lobby { padding: 12px 18px; border-radius: 10px; border: 2px solid #f472b6; background: #312e81; color: #fff; font-size: 15px; font-weight: 900; cursor: pointer; }
+    #btn-close-info { padding: 10px; border-radius: 10px; border: none; background: #7c3aed; color: #fff; font-weight: 900; cursor: pointer; }
   </style>
 </head>
 <body>
-  <button id="btn-audio">صوت الفضاء: تشغيل</button>
-
-  <div id="hud-corners">
-    <div class="corner-col">
-      <div class="stat">المتبقون: <span id="alive">5</span></div>
-      <div class="stat">البنق: <span id="ping">--</span>ms</div>
-      <div class="stat">إسقاط بالدف: <span id="pushed-out">0</span></div>
-      <div id="push-lvl-box">
-        <div>لفل الدف: <span id="push-lvl">1</span></div>
-        <div id="push-bar-bg"><div id="push-bar-fill"></div></div>
-      </div>
+  <div id="hud-top">
+    <div class="hud-group">
+      <button id="btn-menu" aria-label="القائمة">⋮</button>
+      <div class="hud-pill">المتبقون: <span id="alive">5</span></div>
     </div>
-    <div class="corner-col end">
-      <div class="stat" id="score-box">النقاط: <span id="score">0</span></div>
-      <div class="stat">مشاركات: <span id="plays">0</span></div>
-      <div class="stat">أول (فوز): <span id="wins">0</span></div>
+    <div class="hud-group">
+      <div class="hud-pill" id="score-box">النقاط: <span id="score">0</span></div>
     </div>
   </div>
 
-  <div id="lobby-timer">ساحة الانتظار الفضائية: <span id="lobby-sec">60</span>s</div>
+  <div id="menu-panel">
+    <button class="menu-item" id="menu-audio">الصوت: تشغيل</button>
+    <button class="menu-item" id="menu-info">معلوماتك وإحصائياتك</button>
+    <button class="menu-item danger" id="menu-surrender" style="display:none;">استسلام</button>
+    <button class="menu-item danger" id="menu-exit">خروج للوبي</button>
+  </div>
+
+  <div id="lobby-timer">ساحة الانتظار: <span id="lobby-sec">60</span>s</div>
 
   <div id="center-color">
     <span id="center-swatch"></span>
@@ -149,9 +162,21 @@
     <button id="btn-jump" class="btn">نط</button>
   </div>
 
-  <div id="overlay">
-    <h2 id="over-title">انتهت الجولة!</h2>
-    <div id="final-score" style="font-size:20px;">النقاط: 0</div>
+  <div id="info-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 style="margin:0; text-align:center; color:#fde047;">معلومات اللاعب</h3>
+      <div class="info-row"><span>الاسم</span><span id="info-name">-</span></div>
+      <div class="info-row"><span>عدد الفوز (المركز 1)</span><span id="info-wins">0</span></div>
+      <div class="info-row"><span>عدد المشاركات</span><span id="info-plays">0</span></div>
+      <div class="info-row"><span>إجمالي الدف (إسقاط)</span><span id="info-pushes">0</span></div>
+      <div class="info-row"><span>زيادة قوة الدف</span><span id="info-push-bonus">+0.0%</span></div>
+      <button id="btn-close-info">إغلاق</button>
+    </div>
+  </div>
+
+  <div id="overlay" class="modal-backdrop">
+    <h2 id="over-title" style="margin:0;">انتهت الجولة!</h2>
+    <div id="final-score" style="font-size:20px; font-weight:800;">النقاط: 0</div>
     <div class="over-btns">
       <button id="restart">إعادة اللعب</button>
       <button id="to-lobby">اللوبي الفضائي</button>
@@ -178,7 +203,7 @@
     localStorage.setItem("rad_player_name", playerName);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x060b18, 0.0032);
+    scene.fog = new THREE.FogExp2(0x060b18, 0.0028);
 
     const skyCanvas = document.createElement("canvas");
     skyCanvas.width = 16; skyCanvas.height = 128;
@@ -300,7 +325,6 @@
       }
     }, 64, 10, 5);
 
-    // خشب منحوت مع خطوط واضحة بين الألواح
     const carvedWoodTex = pixelTex((ctx, s) => {
       ctx.fillStyle = "#3f2414"; ctx.fillRect(0, 0, s, s);
       const planks = 4, ph = s / planks;
@@ -484,7 +508,8 @@
     lobbyGroup.position.set(0, LOBBY_Y, 0);
     scene.add(lobbyGroup);
     const fallingLeaves = [];
-    let fountainJet;
+    const fountainDrops = [];
+    const lobbyColliders = [];
 
     function createRig(shirtHex, pantsHex, label = "") {
       const root = new THREE.Group();
@@ -514,6 +539,7 @@
       pondBorder.position.set(0, 0.12, 11.2); lobbyGroup.add(pondBorder);
       const pond = new THREE.Mesh(new THREE.BoxGeometry(23.8, 0.35, 4.0), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0369a1, emissiveIntensity: 0.5, roughness: 0.12 }));
       pond.position.set(0, 0.2, 11.2); lobbyGroup.add(pond);
+      lobbyColliders.push({ type: "box", minX: -12.5, maxX: 12.5, minZ: 8.6, maxZ: 14.0 });
 
       const pondSign = new THREE.Mesh(
         new THREE.PlaneGeometry(11.5, 2.3),
@@ -521,22 +547,42 @@
       );
       pondSign.position.set(0, 1.4, 13.8); lobbyGroup.add(pondSign);
 
-      const stoneRim = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.5, metalness: 0.25 });
-      const b1 = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 3.1, 0.7, 16), stoneRim); b1.position.y = 0.35; b1.castShadow = true; lobbyGroup.add(b1);
-      const b2 = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.6, 1.4, 12), stoneRim); b2.position.y = 1.1; lobbyGroup.add(b2);
-      fountainJet = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.9, 2.8, 12), new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.78 }));
-      fountainJet.position.y = 2.6; lobbyGroup.add(fountainJet);
+      // نافورة متدرّجة حجرية داكنة مع ماء متوهّج ورذاذ متحرك
+      const darkBasin = new THREE.MeshStandardMaterial({ color: 0x1e293b, map: darkStoneTex, roughness: 0.55, metalness: 0.35 });
+      const glowRingMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.4, roughness: 0.2 });
+      const outerRim = new THREE.Mesh(new THREE.CylinderGeometry(3.1, 3.35, 0.65, 24), darkBasin);
+      outerRim.position.y = 0.32; outerRim.castShadow = true; lobbyGroup.add(outerRim);
+      const poolWater = new THREE.Mesh(new THREE.CylinderGeometry(2.65, 2.65, 0.55, 24), new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0369a1, emissiveIntensity: 0.6, roughness: 0.1, transparent: true, opacity: 0.88 }));
+      poolWater.position.y = 0.42; lobbyGroup.add(poolWater);
+      const ringLightMesh = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.08, 10, 28), glowRingMat);
+      ringLightMesh.rotation.x = Math.PI / 2; ringLightMesh.position.y = 0.68; lobbyGroup.add(ringLightMesh);
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.95, 1.9, 16), darkBasin);
+      pillar.position.y = 1.25; pillar.castShadow = true; lobbyGroup.add(pillar);
+      const topBowl = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 0.75, 0.45, 20), darkBasin);
+      topBowl.position.y = 2.25; lobbyGroup.add(topBowl);
+      const topCore = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 16), glowRingMat);
+      topCore.position.y = 2.7; lobbyGroup.add(topCore);
+
+      const dropGeo = new THREE.BoxGeometry(0.14, 0.14, 0.14);
+      const dropMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd });
+      for (let i = 0; i < 24; i++) {
+        const dr = new THREE.Mesh(dropGeo, dropMat);
+        dr.userData = { angle: (i / 24) * Math.PI * 2, phase: Math.random() };
+        lobbyGroup.add(dr); fountainDrops.push(dr);
+      }
+      lobbyColliders.push({ type: "circle", x: 0, z: 0, r: 3.65 });
 
       const benchSpots = [
-        [-5.2, 0, 0, Math.PI / 2],
-        [5.2, 0, 0, -Math.PI / 2],
-        [0, 0, -5.2, 0],
-        [0, 0, 5.2, Math.PI],
+        [-5.6, 0, 0, Math.PI / 2, 1.1, 1.9],
+        [5.6, 0, 0, -Math.PI / 2, 1.1, 1.9],
+        [0, 0, -5.4, 0, 1.9, 1.1],
+        [0, 0, 5.4, Math.PI, 1.9, 1.1],
       ];
-      benchSpots.forEach(([sx, sy, sz, ry]) => {
+      benchSpots.forEach(([sx, sy, sz, ry, hw, hd]) => {
         const bench = createDetailedBench();
         bench.position.set(sx, sy, sz); bench.rotation.y = ry;
         lobbyGroup.add(bench);
+        lobbyColliders.push({ type: "box", minX: sx - hw, maxX: sx + hw, minZ: sz - hd, maxZ: sz + hd });
       });
 
       const fenceMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5, roughness: 0.6 });
@@ -552,7 +598,7 @@
       });
 
       const leafGeo = new THREE.BoxGeometry(0.36, 0.08, 0.25);
-      for (let i = 0; i < 55; i++) {
+      for (let i = 0; i < 45; i++) {
         const lf = new THREE.Mesh(leafGeo, leafMat);
         lf.position.set((Math.random() - 0.5) * 26, 2 + Math.random() * 10, (Math.random() - 0.5) * 26);
         lobbyGroup.add(lf); fallingLeaves.push(lf);
@@ -560,6 +606,7 @@
 
       const stage = new THREE.Mesh(new THREE.BoxGeometry(11.5, 1.4, 4.6), new THREE.MeshStandardMaterial({ color: 0x1e293b, emissive: 0x4c1d95, emissiveIntensity: 0.35, metalness: 0.5, roughness: 0.35 }));
       stage.position.set(0, 0.7, -9.5); lobbyGroup.add(stage);
+      lobbyColliders.push({ type: "box", minX: -6.1, maxX: 6.1, minZ: -12.2, maxZ: -6.9 });
 
       const leaders = JSON.parse(localStorage.getItem("rad_top1_leaders_v1") || '["Z6in","Rad","Nova"]');
       const podiumColors = [0xfacc15, 0x38bdf8, 0xf472b6];
@@ -591,6 +638,31 @@
       const saturn = addPlanet(5.2, 0xfbbf24, -75, 86, -55);
       const ring = new THREE.Mesh(new THREE.RingGeometry(7.2, 10.6, 28), new THREE.MeshBasicMaterial({ color: 0xfde68a, side: THREE.DoubleSide }));
       ring.rotation.x = Math.PI / 2.6; saturn.add(ring);
+    }
+
+    function resolveLobbyCollisions(ent) {
+      for (const col of lobbyColliders) {
+        if (col.type === "circle") {
+          const dx = ent.root.position.x - col.x;
+          const dz = ent.root.position.z - col.z;
+          const dist = Math.hypot(dx, dz) || 0.001;
+          if (dist < col.r) {
+            ent.root.position.x = col.x + (dx / dist) * col.r;
+            ent.root.position.z = col.z + (dz / dist) * col.r;
+          }
+        } else if (col.type === "box") {
+          const cx = ent.root.position.x, cz = ent.root.position.z;
+          if (cx > col.minX && cx < col.maxX && cz > col.minZ && cz < col.maxZ) {
+            const dLeft = cx - col.minX, dRight = col.maxX - cx;
+            const dTop = cz - col.minZ, dBot = col.maxZ - cz;
+            const minD = Math.min(dLeft, dRight, dTop, dBot);
+            if (minD === dLeft) ent.root.position.x = col.minX;
+            else if (minD === dRight) ent.root.position.x = col.maxX;
+            else if (minD === dTop) ent.root.position.z = col.minZ;
+            else ent.root.position.z = col.maxZ;
+          }
+        }
+      }
     }
 
     const COLORS = [
@@ -684,50 +756,85 @@
     }
     function resetJoy() { joyActive = false; joyId = null; joyX = 0; joyZ = 0; joyKnob.style.transform = "translate(0px, 0px)"; }
 
+    // نطة طبيعية ومضبوطة
     document.getElementById("btn-jump").addEventListener("pointerdown", () => {
       initSpaceAudio();
-      if (player.grounded) { player.vy = 7.6; player.grounded = false; }
+      if (player.grounded) { player.vy = 5.6; player.grounded = false; }
     });
 
-    const statsKey = "rad_color_block_stats_v8";
-    const saved = JSON.parse(localStorage.getItem(statsKey) || '{"plays":0,"wins":0,"pushLevel":1,"pushXp":0}');
-    const playsEl = document.getElementById("plays"), winsEl = document.getElementById("wins");
-    const pushLvlEl = document.getElementById("push-lvl"), pushBarEl = document.getElementById("push-bar-fill");
+    const statsKey = "rad_color_block_stats_v9";
+    const saved = JSON.parse(localStorage.getItem(statsKey) || '{"plays":0,"wins":0,"totalPushes":0}');
+    if (typeof saved.totalPushes !== "number") saved.totalPushes = 0;
+
     const scoreEl = document.getElementById("score"), scoreBox = document.getElementById("score-box");
-    const aliveEl = document.getElementById("alive"), pushedOutEl = document.getElementById("pushed-out");
-    const pingEl = document.getElementById("ping"), nameEl = document.getElementById("center-name");
-    const swatchEl = document.getElementById("center-swatch"), timerEl = document.getElementById("center-timer");
+    const aliveEl = document.getElementById("alive");
+    const nameEl = document.getElementById("center-name"), swatchEl = document.getElementById("center-swatch"), timerEl = document.getElementById("center-timer");
     const centerColorEl = document.getElementById("center-color"), lobbyBar = document.getElementById("lobby-bar");
     const lobbyTimerEl = document.getElementById("lobby-timer"), lobbySecEl = document.getElementById("lobby-sec");
     const btnPush = document.getElementById("btn-push"), overlay = document.getElementById("overlay");
+    const menuPanel = document.getElementById("menu-panel"), menuAudio = document.getElementById("menu-audio");
+    const menuSurrender = document.getElementById("menu-surrender"), infoModal = document.getElementById("info-modal");
 
-    function updatePushHud() {
-      pushLvlEl.textContent = String(saved.pushLevel);
-      pushBarEl.style.width = `${Math.min(100, (saved.pushXp / (saved.pushLevel * 2)) * 100)}%`;
+    function refreshInfoModal() {
+      const bonusPct = Math.floor(saved.totalPushes / 5) * 0.5;
+      document.getElementById("info-name").textContent = playerName;
+      document.getElementById("info-wins").textContent = String(saved.wins);
+      document.getElementById("info-plays").textContent = String(saved.plays);
+      document.getElementById("info-pushes").textContent = String(saved.totalPushes);
+      document.getElementById("info-push-bonus").textContent = `+${bonusPct.toFixed(1)}%`;
     }
-    updatePushHud();
+
+    document.getElementById("btn-menu").addEventListener("click", () => {
+      menuPanel.classList.toggle("open");
+    });
+    menuAudio.addEventListener("click", () => {
+      initSpaceAudio();
+      audioEnabled = !audioEnabled;
+      if (spaceGain) spaceGain.gain.value = audioEnabled ? 0.035 : 0;
+      menuAudio.textContent = audioEnabled ? "الصوت: تشغيل" : "الصوت: مكتوم";
+    });
+    document.getElementById("menu-info").addEventListener("click", () => {
+      menuPanel.classList.remove("open");
+      refreshInfoModal();
+      infoModal.classList.add("show");
+    });
+    document.getElementById("btn-close-info").addEventListener("click", () => infoModal.classList.remove("show"));
+    document.getElementById("menu-exit").addEventListener("click", () => {
+      menuPanel.classList.remove("open");
+      enterLobby();
+    });
+    menuSurrender.addEventListener("click", () => {
+      menuPanel.classList.remove("open");
+      if (mode === "game" && !gameOver) {
+        gameOver = true;
+        document.getElementById("over-title").textContent = "استسلمت!";
+        document.getElementById("final-score").textContent = "النقاط: " + score;
+        overlay.classList.add("show");
+      }
+    });
 
     function grantPushKill() {
-      pushedOut += 1; pushedOutEl.textContent = String(pushedOut);
-      saved.pushXp += 1;
-      const need = saved.pushLevel * 2;
-      if (saved.pushXp >= need) { saved.pushXp -= need; saved.pushLevel += 1; }
-      localStorage.setItem(statsKey, JSON.stringify(saved)); updatePushHud();
+      saved.totalPushes += 1;
+      localStorage.setItem(statsKey, JSON.stringify(saved));
     }
 
+    // دف مخفّف ويتطلب التصاق قريب + زيادة 0.5% لكل 5 إسقاطات
     let pushCd = 0;
     btnPush.addEventListener("pointerdown", () => {
       if (mode !== "game" || pushCd > 0) return;
       pushCd = 1.25; btnPush.classList.add("cooldown"); player.armR.rotation.x = -1.1;
       const fx = Math.sin(player.root.rotation.y), fz = Math.cos(player.root.rotation.y);
-      const power = 8.4 + (saved.pushLevel - 1) * 1.4;
+      const pushMultiplier = 1 + Math.floor(saved.totalPushes / 5) * 0.005;
+      const power = 5.4 * pushMultiplier;
       bots.forEach(b => {
-        const dx = b.root.position.x - player.root.position.x, dy = Math.abs(b.root.position.y - player.root.position.y), dz = b.root.position.z - player.root.position.z;
+        const dx = b.root.position.x - player.root.position.x;
+        const dy = Math.abs(b.root.position.y - player.root.position.y);
+        const dz = b.root.position.z - player.root.position.z;
         const dist = Math.hypot(dx, dz);
-        if (dy < 2.2 && dist < 3.5) {
+        if (dy < 1.35 && dist < 1.95) {
           const nx = dist > 0.01 ? dx / dist : fx, nz = dist > 0.01 ? dz / dist : fz;
-          b.vx = nx * power; b.vz = nz * power; b.vy = Math.max(b.vy, 4.0);
-          b.grounded = false; b.knockTimer = 0.5; b.lastPushedByPlayer = performance.now();
+          b.vx = nx * power; b.vz = nz * power; b.vy = Math.max(b.vy, 2.2);
+          b.grounded = false; b.knockTimer = 0.4; b.lastPushedByPlayer = performance.now();
         }
       });
     });
@@ -735,31 +842,31 @@
     let mode = "lobby";
     let lobbyCountdown = 60.0;
     let woodStepTimer = 0;
-    let score = 0, pushedOut = 0, gameOver = false, countedWin = false;
+    let score = 0, gameOver = false, countedWin = false;
     let camFloorY = 0, lastPlayerFloor = 0;
 
     function enterLobby() {
       mode = "lobby"; gameOver = false; lobbyCountdown = 60.0;
       lobbySecEl.textContent = "60";
       overlay.classList.remove("show"); centerColorEl.classList.remove("show");
-      btnPush.style.display = "none";
+      btnPush.style.display = "none"; menuSurrender.style.display = "none";
       lobbyTimerEl.style.display = "flex"; lobbyBar.style.display = "flex";
-      player.root.position.set(-4.5, LOBBY_Y + 0.7, 0); player.vx = player.vy = player.vz = 0;
-      bots.forEach((b, i) => { b.root.position.set(4.5 + i * 1.3, LOBBY_Y + 0.7, 2.8); b.vx = b.vy = b.vz = 0; });
+      player.root.position.set(-5.8, LOBBY_Y + 0.1, 3.2); player.vx = player.vy = player.vz = 0;
+      bots.forEach((b, i) => { b.root.position.set(5.5 + i * 1.4, LOBBY_Y + 0.1, 3.2); b.vx = b.vy = b.vz = 0; });
       triggerSpawnEffect(player.root.position.x, LOBBY_Y, player.root.position.z);
     }
 
     function startGame() {
       initSpaceAudio();
-      mode = "game"; score = 0; pushedOut = 0; gameOver = false; countedWin = false;
+      mode = "game"; score = 0; gameOver = false; countedWin = false;
       camFloorY = 0; lastPlayerFloor = 0;
       floorRounds[0] = floorRounds[1] = floorRounds[2] = 0;
-      scoreEl.textContent = "0"; pushedOutEl.textContent = "0";
+      scoreEl.textContent = "0";
+      document.getElementById("over-title").textContent = "انتهت الجولة!";
       overlay.classList.remove("show"); lobbyTimerEl.style.display = "none";
-      btnPush.style.display = "block";
+      btnPush.style.display = "block"; menuSurrender.style.display = "block";
       centerColorEl.classList.add("show"); lobbyBar.style.display = "none";
       saved.plays += 1; localStorage.setItem(statsKey, JSON.stringify(saved));
-      playsEl.textContent = String(saved.plays); winsEl.textContent = String(saved.wins);
       player.root.position.set(0, 2.2, 0); player.vx = player.vy = player.vz = 0; player.knockTimer = 0;
       bots.forEach((b, i) => {
         const ang = (i / bots.length) * Math.PI * 2;
@@ -778,12 +885,6 @@
     document.getElementById("btn-play").addEventListener("click", startGame);
     document.getElementById("restart").addEventListener("click", startGame);
     document.getElementById("to-lobby").addEventListener("click", enterLobby);
-    document.getElementById("btn-audio").addEventListener("click", () => {
-      initSpaceAudio();
-      audioEnabled = !audioEnabled;
-      if (spaceGain) spaceGain.gain.value = audioEnabled ? 0.035 : 0;
-      document.getElementById("btn-audio").textContent = audioEnabled ? "صوت الفضاء: تشغيل" : "صوت الفضاء: مكتوم";
-    });
 
     function getFloorIndex(y) { return y > -3.7 ? 0 : (y > -11.2 ? 1 : 2); }
 
@@ -791,17 +892,18 @@
       if (ent.knockTimer > 0) ent.knockTimer = Math.max(0, ent.knockTimer - dt);
       if (mode === "lobby") {
         if (isPlayer) {
-          ent.vx = THREE.MathUtils.lerp(ent.vx, joyX * 7.2, 0.25);
-          ent.vz = THREE.MathUtils.lerp(ent.vz, joyZ * 7.2, 0.25);
+          ent.vx = THREE.MathUtils.lerp(ent.vx, joyX * 7.0, 0.25);
+          ent.vz = THREE.MathUtils.lerp(ent.vz, joyZ * 7.0, 0.25);
           if (Math.hypot(joyX, joyZ) > 0.12) ent.root.rotation.y = Math.atan2(joyX, joyZ);
           if (Math.hypot(ent.vx, ent.vz) > 1.2 && ent.grounded) {
             woodStepTimer -= dt;
             if (woodStepTimer <= 0) { playWoodStepSound(); woodStepTimer = 0.32; }
           }
         }
-        ent.vy -= 22 * dt;
-        ent.root.position.x = THREE.MathUtils.clamp(ent.root.position.x + ent.vx * dt, -13.5, 13.5);
-        ent.root.position.z = THREE.MathUtils.clamp(ent.root.position.z + ent.vz * dt, -13.5, 13.5);
+        ent.vy -= 26 * dt;
+        ent.root.position.x = THREE.MathUtils.clamp(ent.root.position.x + ent.vx * dt, -13.6, 13.6);
+        ent.root.position.z = THREE.MathUtils.clamp(ent.root.position.z + ent.vz * dt, -13.6, 13.6);
+        resolveLobbyCollisions(ent);
         ent.root.position.y += ent.vy * dt;
         if (ent.root.position.y <= LOBBY_Y) { ent.root.position.y = LOBBY_Y; ent.vy = 0; ent.grounded = true; }
         return;
@@ -811,8 +913,8 @@
       const activeTarget = floorState[fIdx]?.target || floorState[0].target;
       if (isPlayer) {
         if (ent.knockTimer <= 0) {
-          ent.vx = THREE.MathUtils.lerp(ent.vx, joyX * 7.8, 0.25);
-          ent.vz = THREE.MathUtils.lerp(ent.vz, joyZ * 7.8, 0.25);
+          ent.vx = THREE.MathUtils.lerp(ent.vx, joyX * 7.4, 0.25);
+          ent.vz = THREE.MathUtils.lerp(ent.vz, joyZ * 7.4, 0.25);
           if (Math.hypot(joyX, joyZ) > 0.12) ent.root.rotation.y = Math.atan2(joyX, joyZ);
         }
       } else if (ent.knockTimer <= 0) {
@@ -830,10 +932,13 @@
         }
         ent.vx *= 0.94; ent.vz *= 0.94;
       }
-      ent.vy -= 23 * dt;
-      ent.root.position.x += ent.vx * dt; ent.root.position.y += ent.vy * dt; ent.root.position.z += ent.vz * dt;
+      ent.vy -= 28 * dt;
+      const wallLimit = halfSpanBase + 0.45;
+      ent.root.position.x = THREE.MathUtils.clamp(ent.root.position.x + ent.vx * dt, -wallLimit, wallLimit);
+      ent.root.position.z = THREE.MathUtils.clamp(ent.root.position.z + ent.vz * dt, -wallLimit, wallLimit);
+      ent.root.position.y += ent.vy * dt;
       ent.grounded = false;
-      if (ent.knockTimer < 0.28) {
+      if (ent.knockTimer < 0.25) {
         for (let f = 0; f < 3; f++) {
           const baseY = FLOOR_Y[f], tile = floorTileSize[f];
           if (Math.abs(ent.root.position.y - (baseY + 0.29)) > 1.15) continue;
@@ -858,7 +963,15 @@
       banners.forEach(bn => { bn.rotation.z = Math.sin(now * 0.005 + bn.userData.phase) * 0.05; });
       bats.forEach((bt, i) => { bt.position.y = 5.5 + Math.sin(now * 0.002 + i) * 0.25; });
       wallLanterns.forEach((lp, i) => { lp.position.y += Math.sin(now * 0.004 + i) * 0.003; });
-      if (fountainJet) fountainJet.scale.y = 0.85 + Math.sin(now * 0.01) * 0.24;
+
+      fountainDrops.forEach(dr => {
+        dr.userData.phase = (dr.userData.phase + dt * 1.15) % 1;
+        const p = dr.userData.phase;
+        const r = 0.2 + p * 2.15;
+        const y = 2.65 + Math.sin(p * Math.PI) * 1.1 - p * 1.9;
+        dr.position.set(Math.cos(dr.userData.angle) * r, y, Math.sin(dr.userData.angle) * r);
+      });
+
       fallingLeaves.forEach((lf, i) => {
         lf.position.y -= 1.2 * dt; lf.position.x += Math.sin(now * 0.002 + i) * 0.6 * dt;
         lf.rotation.z += 2.2 * dt;
@@ -878,8 +991,9 @@
           startGame();
         } else {
           stepEntity(player, dt, true);
-          camera.position.lerp(new THREE.Vector3(player.root.position.x * 0.28, LOBBY_Y + 13.8, player.root.position.z * 0.28 + 19.5), 0.12);
-          camera.lookAt(0, LOBBY_Y + 2.2, -3.5);
+          const camTarget = new THREE.Vector3(player.root.position.x, LOBBY_Y + 12.2, player.root.position.z + 14.5);
+          camera.position.lerp(camTarget, 0.14);
+          camera.lookAt(player.root.position.x, LOBBY_Y + 1.4, player.root.position.z - 1.2);
         }
       } else if (!gameOver) {
         stepEntity(player, dt, true);
@@ -897,7 +1011,6 @@
         aliveEl.textContent = String(aliveBots + 1);
         if (aliveBots === 0 && !countedWin) {
           countedWin = true; saved.wins += 1; localStorage.setItem(statsKey, JSON.stringify(saved));
-          winsEl.textContent = String(saved.wins);
         }
         const counts = [0, 0, 0];
         const pf = getFloorIndex(player.root.position.y);
@@ -932,13 +1045,13 @@
 
         const targetFloorY = FLOOR_Y[pf];
         camFloorY = THREE.MathUtils.lerp(camFloorY, targetFloorY, 0.2);
-        const camHeight = pf === 0 ? 15.6 : 9.4;
-        const camDist = pf === 0 ? 18.8 : 13.8;
-        const maxXZ = halfSpanBase - 1.5;
-        const cx = THREE.MathUtils.clamp(player.root.position.x * 0.42, -maxXZ, maxXZ);
-        const cz = THREE.MathUtils.clamp(player.root.position.z * 0.42 + camDist * 0.62, -maxXZ, maxXZ);
+        const camHeight = pf === 0 ? 19.8 : 13.5;
+        const camDist = pf === 0 ? 22.0 : 16.5;
+        const maxXZ = halfSpanBase + 1.0;
+        const cx = THREE.MathUtils.clamp(player.root.position.x * 0.55, -maxXZ, maxXZ);
+        const cz = THREE.MathUtils.clamp(player.root.position.z * 0.55 + camDist * 0.72, -maxXZ, maxXZ);
         camera.position.lerp(new THREE.Vector3(cx, camFloorY + camHeight, cz), 0.16);
-        camera.lookAt(player.root.position.x * 0.35, camFloorY + 0.5, player.root.position.z * 0.35);
+        camera.lookAt(player.root.position.x * 0.45, camFloorY + 0.5, player.root.position.z * 0.45);
       }
 
       for (let f = 0; f < 3; f++) for (const t of floors[f]) if (t.falling) { t.vy -= 26 * dt; t.mesh.position.y += t.vy * dt; }
